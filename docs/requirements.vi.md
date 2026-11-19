@@ -7,7 +7,7 @@ và bảng đánh giá chi tiết ở trang 11–12. Không dịch 9 chủ đề
 Tên kiểu/lớp/hàm C++ được giữ nguyên để tiện đối chiếu.
 
 > Tài liệu này là bản dịch. Thiết kế, lịch thực hiện và quy ước riêng của nhóm nằm
-> trong `tasks/plan.md` và `AGENTS.md`, không phải yêu cầu bổ sung của giảng viên.
+> trong `tasks/plan.md` và `CONTRIBUTING.md`, không phải yêu cầu bổ sung của giảng viên.
 
 ## Dự án môn học — 10 chủ đề OOP chi tiết (20% tổng điểm)
 

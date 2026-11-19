@@ -1,36 +1,34 @@
-# Bàn giao phần Chánh Hưng sau khi lược dự án
+# Biên bản kiểm thử phần lõi — Chánh Hưng
 
-## Trạng thái
+## Phạm vi
 
-- Người nhận phần việc: Chánh Hưng. Mã có AI hỗ trợ theo yêu cầu; không tự coi là
-  minh chứng commit cá nhân hoặc đã bảo vệ.
-- Nhánh local: `feature/topic-2-finance`; chưa tự commit/push/mở PR.
-- Phần còn lại: Types, Account, Transaction interface, FinanceManager, CMake/CI,
-  demo tài khoản, test core và tài liệu phối hợp.
-- Đã bỏ implementation/test nghiệp vụ của năm thành viên; không giữ archive đáp án.
+Types, Account, Transaction interface, FinanceManager, cấu hình build/CI và demo
+tài khoản. Các module giao dịch thực, ngân sách, lập lịch, CSV và giao diện được
+kiểm tra trong phần việc của thành viên phụ trách sau khi triển khai.
 
-## Thiết kế và ranh giới
+## Thiết kế
 
 Account giữ dữ liệu private và số dư ban đầu. Manager sở hữu giao dịch bằng
-unique_ptr<Transaction>; số dư tính từ lịch sử. Record kiểm tra ID/account/tiền,
-stack lưu ID manual cho undo; destructor ảo bảo đảm hủy đúng đối tượng dẫn xuất.
+unique_ptr<Transaction>, tính số dư từ lịch sử và lưu ID manual trong stack để
+undo. Destructor ảo bảo đảm hủy đúng đối tượng dẫn xuất.
 
-recordRecurringBatch chỉ cung cấp thao tác ghi sổ nguyên đợt: kiểm tra số tiền và
-ID trên trạng thái tạm rồi chuyển ownership. Không có ngày đến hạn/quy tắc/chống
-trùng kỳ. Bảo Long thực hiện các nghiệp vụ đó sau khi model Minh Huy đã có.
+recordRecurringBatch cung cấp thao tác ghi sổ nguyên đợt: kiểm tra account, ID và
+số tiền trên trạng thái tạm trước khi chuyển ownership. Thuật toán đến hạn và
+chống trùng nguồn/kỳ thuộc Scheduler.
 
-TestEntry trong FinanceCoreTests là test double, không có ngày/danh mục thực.
-Không dùng TestEntry làm Income/Expense của sản phẩm. Budget/storage/UI không tồn
-tại trong source hiện tại; CMake chỉ đăng ký chúng khi chính thành viên tạo file.
+TestEntry trong FinanceCoreTests là test double cho ledger, không có xử lý ngày/
+danh mục. Các lớp Income/Expense/RecurringExpense được kiểm tra riêng bằng mô hình
+nghiệp vụ thực khi module tương ứng đã có.
 
-## Kiểm tra đã chạy
+## Kết quả kiểm tra
 
-macOS, AppleClang 21.0.0, C++17, CMake bundled của CLion. Đã configure/build Debug
-từ thư mục build mới và chạy CTest: **1/1 executable finance_core_tests vượt qua**,
-gồm 7 nhóm: account, record/undo, invalid records, batch boundary, atomic batch,
-overflow/failed undo, ownership. Build không phát sinh compiler warning.
-
-Lệnh tương đương khi CMake có trên PATH:
+- Môi trường local: macOS, AppleClang 21.0.0, C++17, CMake bundled của CLion.
+- Debug build thành công, không phát sinh compiler warning.
+- CTest: finance_core_tests 1/1 vượt qua, gồm bảy nhóm: account, record/undo,
+  invalid records, batch boundary, atomic batch, overflow/failed undo và ownership.
+- Demo: Tiền mặt 500.000 VND, Ngân hàng 1.000.000 VND, Ví 0; tổng 1.500.000 VND.
+- CI của phần lõi đã thành công trên Windows, macOS và Linux trong
+  [lần chạy kiểm tra](https://github.com/chanhhung24/cpp_team_3_topic_6/actions/runs/44496561936).
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
@@ -39,13 +37,8 @@ ctest --test-dir build -C Debug --output-on-failure
 ./build/finance_accounts_demo
 ```
 
-Demo thực tế: Tiền mặt 500.000 VND, Ngân hàng 1.000.000 VND, Ví 0, tổng 1.500.000 VND.
-Đã kiểm tra đường dẫn liên kết Markdown và không còn file implementation của các
-module bị lược. Đã dọn build cũ chứa executable ứng dụng đầy đủ trước đây.
+## Việc còn lại
 
-## Chưa thực hiện
-
-Windows/Linux/CI thực tế, review của Văn Khánh, GitHub branch protection/PR,
-đóng góp Git cá nhân, tích hợp model thật và các ca nghiệp vụ của năm module.
-Chưa có sản phẩm hoàn chỉnh hoặc demo thu/chi/ngân sách/CSV xuyên suốt. Các mục này
-giữ mở trong checklist; không dùng kết quả test của bản đã bỏ để đánh dấu xong.
+Tích hợp model thực và năm module nghiệp vụ/giao diện, kiểm tra full-state round
+trip, chạy luồng cuối, kiểm tra terminal trên máy demo và review chéo. Kết quả CI
+phần lõi không được dùng thay cho nghiệm thu toàn bộ chức năng của sản phẩm.

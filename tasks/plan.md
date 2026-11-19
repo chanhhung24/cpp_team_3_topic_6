@@ -1,17 +1,16 @@
-# Kế hoạch Topic 2 — chỉ giữ phần Chánh Hưng đã triển khai
+# Kế hoạch thực hiện Topic 2
 
 Nguồn: [PDF](../Course_Project_10Topics.pdf), [bản dịch](../docs/requirements.vi.md).
 Đọc thêm [hợp đồng module](../docs/interfaces.md), [checklist](todo.md),
-[hồ sơ theo tên](members/README.md), [quy tắc agent](../AGENTS.md).
+[hồ sơ theo tên](members/README.md), [hướng dẫn đóng góp](../CONTRIBUTING.md).
 
 ## 1. Trạng thái và phạm vi
 
-Theo yêu cầu mới của Chánh Hưng, bản đầy đủ đã được lược bỏ. **Chỉ nền tảng chung
-và phần Chánh Hưng có implementation**: Types, Account, FinanceManager, Transaction
-interface, CMake/CI, demo tài khoản và test lõi. Năm phần còn lại cần xây từ đầu;
-không lưu code cũ làm đáp án, không chỉ giao các thành viên audit code đã hoàn thành.
+Hiện đã có nền tảng chung: Types, Account, FinanceManager, Transaction interface,
+CMake/CI, demo tài khoản và test lõi. Các module giao dịch cụ thể, ngân sách, lịch
+định kỳ, persistence và giao diện được triển khai tiếp theo theo phân công.
 
-Nhóm 6 người đã học OOP/STL: Chánh Hưng (người yêu cầu), Minh Huy, Tuyết Minh,
+Nhóm 6 người đã học OOP/STL: Chánh Hưng (điều phối), Minh Huy, Tuyết Minh,
 Bảo Long, Đăng Khoa, Văn Khánh. Sản phẩm cuối là terminal C++17, CMake, thư viện
 chuẩn, Windows/macOS. Không web/GUI/database/đăng nhập; đáp ứng đủ 7 yêu cầu Topic 2.
 PDF nói nhóm hai người được giữ nguyên trong bản dịch; quy trình cá nhân áp dụng cả 6.
@@ -20,16 +19,16 @@ PDF nói nhóm hai người được giữ nguyên trong bản dịch; quy trìn
 
 | Người | Việc thực hiện | Hiện trạng | Hồ sơ |
 |---|---|---|---|
-| Chánh Hưng | Build/CI, Account, ghi sổ/số dư/ownership/undo, hợp đồng, tích hợp | Phần lõi đã có; tích hợp/Git người thật chưa xong | [chanh-hung](members/chanh-hung.md) |
+| Chánh Hưng | Build/CI, Account, ghi sổ/số dư/ownership/undo, hợp đồng, tích hợp | Phần lõi đã có; tiếp tục tích hợp và review | [chanh-hung](members/chanh-hung.md) |
 | Minh Huy | Date, mô hình giao dịch thực, danh mục, tìm/lọc | Chưa triển khai | [minh-huy](members/minh-huy.md) |
 | Tuyết Minh | Budget/BudgetService, tổng chi và ngưỡng | Chưa triển khai | [tuyet-minh](members/tuyet-minh.md) |
 | Bảo Long | RecurringExpense/Rule/Scheduler, đến hạn/chống trùng | Chưa triển khai | [bao-long](members/bao-long.md) |
 | Đăng Khoa | FinanceStorage, full-state CSV/export/phục hồi | Chưa triển khai | [dang-khoa](members/dang-khoa.md) |
 | Văn Khánh | InputHelper/ConsoleApp/ReportService, menu/ASCII/demo | Chưa triển khai | [van-khanh](members/van-khanh.md) |
 
-Mỗi người viết code, test, phần báo cáo và tự bảo vệ module. File implementation
-và test của các thành viên không có stub. Chánh Hưng không làm thay; phần sẵn có
-có AI hỗ trợ không tự trở thành minh chứng đóng góp Git cá nhân.
+Mỗi người phụ trách code, kiểm thử, phần báo cáo và giải thích module của mình.
+Chánh Hưng điều phối giao diện chung và tích hợp. Các module được nghiệm thu bằng
+implementation thực, kiểm thử và review theo tiêu chí đã thống nhất.
 
 ### Quy tắc kỹ thuật đã chốt
 
@@ -41,7 +40,7 @@ có AI hỗ trợ không tự trở thành minh chứng đóng góp Git cá nhâ
 - Date YYYY-MM-DD, 1900–9999/năm nhuận; tháng YYYY-MM.
 - Thu: Lương/Khác; chi: Ăn uống/Đi lại/Nhà ở/Học tập/Giải trí/Khác.
 - Budget theo danh mục+tháng, mọi account, gồm chi định kỳ đã sinh; bằng ngưỡng
-  là đạt, lớn hơn là vượt. BudgetService sở hữu budget, không nhét vào manager.
+  là đạt, lớn hơn là vượt. BudgetService sở hữu budget, không đưa vào manager.
 - Filter AND, gồm hai mốc ngày, sort ngày/ID; Query là module của Minh Huy.
 - Định kỳ tháng, clamp ngày cuối tháng rồi trở về ngày gốc; nguồn+kỳ không trùng
   sau lưu/tải. Rule chưa sinh không trừ tiền. Scheduler gọi recordRecurringBatch
@@ -67,8 +66,8 @@ Review vòng: Chánh Hưng → Minh Huy → Tuyết Minh → Bảo Long → Đă
 
 ## 3. Lịch 3–4 tuần
 
-Lịch này áp dụng cho trạng thái **đã lược về lõi**, không dùng ước lượng 1–2 tuần
-của bản gần hoàn thành cũ. Thời gian bao gồm tự hiểu code, review và bảo vệ.
+Thời gian dự kiến 3–4 tuần, bao gồm đọc hiểu nền tảng chung, phát triển module,
+review, tích hợp, kiểm thử và chuẩn bị bảo vệ.
 
 | Mốc | Công việc | Nghiệm thu |
 |---|---|---|
@@ -89,10 +88,11 @@ Mỗi task nhỏ và tiêu chí nằm trong hồ sơ cá nhân; không chờ cu�
 - CSV quoting/CRLF, ID/reference sai, file thiếu/hỏng/lỗi ghi/backup; input sai/EOF,
   chart rỗng và scale lớn; luồng cuối lưu/mở lại/dùng tiếp.
 - Build sạch warning với -Wall -Wextra -Wpedantic hoặc /W4. Test cả Windows/macOS;
-  có CI mẫu nhưng chưa có kết quả Windows xác nhận tại local.
-- GitHub, tài khoản cá nhân, branch riêng, PR/review, merge thường; main được bảo vệ.
-  Không tự push/mở PR ngoài yêu cầu, không bịa commit/review. Cần đưa baseline local
-  qua PR lên nhánh chung để các bạn pull được.
+  CI phần lõi đã chạy trên Windows/macOS/Linux; kiểm tra terminal trên máy demo
+  được thực hiện khi tích hợp giao diện.
+- GitHub, tài khoản cá nhân, branch riêng, PR/review, merge thường; thiết lập bảo vệ main.
+  Commit, PR và review phải phản ánh công việc thực tế. Lấy nhánh main mới nhất
+  trước khi tạo nhánh chức năng; tích hợp qua PR, không push trực tiếp main.
 
 | Rubric | Trọng số | Bằng chứng cuối cần có |
 |---|---:|---|
@@ -102,5 +102,5 @@ Mỗi task nhỏ và tiêu chí nằm trong hồ sơ cá nhân; không chờ cu�
 | Git/cộng tác | 15% | Code/commit/PR/review của cả 6 |
 | Báo cáo/demo | 10% | Nội dung thực tế, demo trôi chảy, từng người giải thích code |
 
-Các mẫu report/slide hiện chỉ là khung; mỗi người phải bổ sung dựa trên code mình.
-Không dùng kết quả 8 nhóm test của bản cũ làm bằng chứng cho các module đã bị bỏ.
+Report/slide hiện là khung nội dung; mỗi người bổ sung dựa trên module và kết quả
+kiểm tra của mình. Test lõi không thay cho nghiệm thu các chức năng còn thiếu.

@@ -1,9 +1,9 @@
 # Văn Khánh — xây terminal, báo cáo, biểu đồ và demo
 
 **Chưa có InputHelper/ConsoleApp/ReportService/main sản phẩm.** Demo tài khoản
-của Chánh Hưng không phải app để bạn chỉ chỉnh sửa. Reviewer: Đăng Khoa;
+chỉ minh họa phần Account; phần giao diện được xây dựng riêng. Reviewer: Đăng Khoa;
 bạn review Chánh Hưng. Nhánh: feature/van-khanh-console.
-Đọc [AGENTS](../../AGENTS.md), [hợp đồng](../../docs/interfaces.md), [chung](README.md).
+Đọc [hướng dẫn đóng góp](../../CONTRIBUTING.md), [hợp đồng](../../docs/interfaces.md), [chung](README.md).
 
 ## Task
 
@@ -37,11 +37,3 @@ Ba cặp file InputHelper/ReportService/ConsoleApp, src/main.cpp, test/biên b�
 README/slide liên quan. Không sửa examples/accounts_demo.cpp, CMake/core, models,
 budget/scheduler/storage. Làm phần input/thiết kế trước, tích hợp khi dependency thật
 đã merge; không code thay người khác chỉ để tự hoàn thành app.
-
-```text
-Tôi là Văn Khánh. Đọc AGENTS.md, docs/interfaces.md, tasks/members/README.md và
-tasks/members/van-khanh.md. Triển khai VK1–VK4 từ đầu trong UI/report, không làm
-model/budget/scheduler/storage thay người khác. Làm phần độc lập trước và ghi
-rõ dependency; chỉ báo test xuyên suốt khi đã có module thật. Chạy test, cập nhật
-README/slide, biên bản/checklist. Không tự push/mở PR khi chưa được cho phép.
-```

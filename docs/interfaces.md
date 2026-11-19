@@ -1,8 +1,8 @@
-# Hợp đồng module — bản chia việc từ phần Chánh Hưng
+# Hợp đồng giao tiếp giữa các module
 
-Đây là thiết kế chung, **không phải thông báo các module đã được viết**. Header
-thực có hiện tại: Types, Account, Transaction (interface), FinanceManager. Các
-header dưới đây của năm thành viên được tạo trong gói việc của chính người đó.
+Tài liệu thống nhất API và trách nhiệm giữa các module để các thành viên phát triển
+và tích hợp. Header hiện có: Types, Account, Transaction (interface), FinanceManager.
+Các module tiếp theo được triển khai theo phân công và chữ ký bên dưới.
 
 ## 1. Phần đã có — Chánh Hưng
 

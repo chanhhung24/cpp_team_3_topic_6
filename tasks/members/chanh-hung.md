@@ -1,49 +1,36 @@
-# Chánh Hưng — phần đã giữ lại và việc tích hợp
+# Chánh Hưng — nền tảng chung và tích hợp
 
-Đọc [hướng dẫn chung](README.md), [hợp đồng](../../docs/interfaces.md), [checklist](../todo.md).
-Reviewer: Văn Khánh. Bạn review Minh Huy.
+Đọc [hướng dẫn chung](README.md), [hợp đồng](../../docs/interfaces.md),
+[quy ước đóng góp](../../CONTRIBUTING.md), [checklist](../todo.md).
+Reviewer: Văn Khánh. Chánh Hưng review PR của Minh Huy.
 
-## Đã giữ implementation
+## Phần đã triển khai
 
 - Types/Money/Id, kiểm tra tràn và văn bản một dòng.
 - Account Cash/Bank/E-Wallet, getter và tính số dư từ ledger.
 - FinanceManager sở hữu unique_ptr<Transaction>, record manual, số dư/tổng,
-  stack undo, recordRecurringBatch cho ghi sổ nguyên đợt (không lập lịch).
-- Transaction.h chỉ interface để nối module; chưa có Income/Expense/Date.
-- CMake/CI, demo tài khoản, test lõi bằng test double và tài liệu chia việc.
+  stack undo, recordRecurringBatch cho ghi sổ nguyên đợt.
+- Transaction.h là interface chung cho các lớp nghiệp vụ.
+- CMake/CI, demo tài khoản, test lõi và hợp đồng phối hợp module.
 
-Các task H1–H4 đã có code; H5–H6 tích hợp/Git chưa xong. Không còn tám nhóm test
-nghiệp vụ hay app hoàn chỉnh từ bản cũ. Không khôi phục các module của người khác.
+## Việc tiếp theo
 
-## Việc còn làm
-
-1. Kiểm tra test core/diff và tự hiểu số dư, ownership, undo và kiểm tra tràn.
-2. Đưa baseline lên nhánh chung qua PR sau khi được cho phép; không commit/push
-   trực tiếp main hoặc giả đóng góp của thành viên khác.
-3. Review API của Minh Huy; khi module giao, tích hợp với core qua Transaction/
-   record. BudgetService/Query/Scheduler giữ trong file riêng, không nhập vào manager.
-4. Review các đề xuất thay đổi API, xử lý xung đột, giữ test core pass.
-5. Khi đủ code, chạy test xuyên suốt và kiểm tra đủ 7 yêu cầu/rubric. Hẹn các bạn
-   chạy Windows/macOS và tập bảo vệ; không tự nhận các kết quả chưa diễn ra.
-6. Cập nhật [biên bản phần hiện có](../../docs/reviews/chanh-hung.md) khi có kết quả
-   tích hợp mới, bổ sung phần báo cáo core và link PR thật.
+1. Duy trì test core và giải thích số dư, ownership, undo, kiểm tra tràn.
+2. Review Date/models/query của Minh Huy, phối hợp những thay đổi API dùng chung.
+3. Tích hợp từng module qua PR. BudgetService/Query/Scheduler giữ trong file riêng;
+   mọi thay đổi phải giữ test core và module liên quan vượt qua.
+4. Khi đủ module, kiểm tra luồng cuối và đối chiếu bảy yêu cầu/rubric.
+5. Phối hợp kiểm tra Windows/macOS, tổng hợp kết quả và chuẩn bị bảo vệ.
+6. Cập nhật [biên bản kiểm thử](../../docs/reviews/chanh-hung.md), báo cáo và link PR.
 
 ## Phạm vi file
 
 Types.h/.cpp, Account.h/.cpp, Transaction.h (interface), FinanceManager.h/.cpp,
 CMake, workflow, examples/accounts_demo.cpp, tests/FinanceCoreTests.cpp và tài liệu
-chung. Không triển khai Date/models/query/budget/scheduler/storage/UI thay người khác.
+chung. Các module nghiệp vụ/giao diện còn lại theo phân công từng thành viên.
 
-## Kiểm tra
+## Nghiệm thu
 
-Configure/build/CTest theo README; hiện finance_core_tests có 7 nhóm. Demo tài
-khoản tổng 1.500.000 VND. Sau tích hợp mới thêm test luồng cuối bằng model thật;
-không gọi demo hiện tại là ứng dụng đã hoàn thành.
-
-```text
-Tôi là Chánh Hưng. Đọc AGENTS.md, docs/interfaces.md, tasks/members/README.md và
-tasks/members/chanh-hung.md. Chỉ làm task còn mở của Chánh Hưng: kiểm chứng core,
-chuẩn bị/tích hợp giao diện và review. Không viết/khôi phục năm module khác.
-Chạy test thực tế, cập nhật đúng checklist và ghi dependency còn chờ. Không tự
-push/mở PR nếu chưa được tôi cho phép.
-```
+Configure/build/CTest theo README; hiện finance_core_tests có bảy nhóm. Demo tài
+khoản tổng 1.500.000 VND. Sau tích hợp cần thêm kiểm tra xuyên suốt bằng model thật;
+kết quả demo tài khoản không thay cho nghiệm thu sản phẩm hoàn chỉnh.

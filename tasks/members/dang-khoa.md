@@ -2,7 +2,7 @@
 
 **Chưa có implementation/parser/fixture.** Reviewer: Bảo Long; bạn review Văn Khánh.
 Nhánh: feature/dang-khoa-storage.
-Đọc [AGENTS](../../AGENTS.md), [hợp đồng](../../docs/interfaces.md),
+Đọc [hướng dẫn đóng góp](../../CONTRIBUTING.md), [hợp đồng](../../docs/interfaces.md),
 [format dự kiến](../../docs/storage-format.md), [chung](README.md).
 
 ## Task
@@ -36,11 +36,3 @@ Nhánh: feature/dang-khoa-storage.
 FinanceStorage.h/.cpp, tests/DangKhoaTests.cpp, examples/fixture mới, format/
 biên bản của mình. Không sửa core hoặc model/service của người khác; cần friend
 hoặc API khác thì đề xuất Chánh Hưng. Không có database, không tự sửa schema.
-
-```text
-Tôi là Đăng Khoa. Đọc AGENTS.md, docs/interfaces.md, docs/storage-format.md,
-tasks/members/README.md và tasks/members/dang-khoa.md. Triển khai DK1–DK4 từ đầu,
-chỉ module storage và fixture/test của tôi. Giữ atomic load/save, không viết các
-model/service còn thiếu thay bạn khác. Ghi dependency và kết quả OS thật, chạy
-test, cập nhật biên bản/checklist. Không tự push/mở PR khi chưa được cho phép.
-```

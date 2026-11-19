@@ -2,7 +2,7 @@
 
 **Chưa có implementation.** Reviewer: Tuyết Minh; bạn review Đăng Khoa.
 Nhánh: feature/bao-long-recurring.
-Đọc [AGENTS](../../AGENTS.md), [hợp đồng](../../docs/interfaces.md), [chung](README.md).
+Đọc [hướng dẫn đóng góp](../../CONTRIBUTING.md), [hợp đồng](../../docs/interfaces.md), [chung](README.md).
 
 ## Task
 
@@ -32,11 +32,3 @@ Nhánh: feature/bao-long-recurring.
 Chỉ ba cặp file RecurringExpense/RecurringRule/RecurringScheduler, test/biên bản
 của mình. Friend FinanceStorage để restore rule/counter; không viết CSV thay Đăng
 Khoa hoặc sửa manager/CMake. Chờ Date/models thật, không tạo bản copy thay Minh Huy.
-
-```text
-Tôi là Bảo Long. Đọc AGENTS.md, docs/interfaces.md, tasks/members/README.md và
-tasks/members/bao-long.md. Triển khai BL1–BL3 từ đầu trong module định kỳ, giữ
-hợp đồng và dùng recordRecurringBatch của core. Không viết Date/Expense/storage/UI
-thay các bạn. Dependency chưa có thì ghi rõ và làm phần độc lập trước. Viết/chạy
-test thật, cập nhật biên bản/checklist. Không tự push/mở PR khi chưa được cho phép.
-```

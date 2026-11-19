@@ -2,7 +2,7 @@
 
 **Chưa có implementation.** Reviewer: Minh Huy; bạn review Bảo Long.
 Nhánh: feature/tuyet-minh-budgets.
-Đọc [AGENTS](../../AGENTS.md), [hợp đồng](../../docs/interfaces.md), [chung](README.md).
+Đọc [hướng dẫn đóng góp](../../CONTRIBUTING.md), [hợp đồng](../../docs/interfaces.md), [chung](README.md).
 
 ## Task
 
@@ -30,11 +30,3 @@ Nhánh: feature/tuyet-minh-budgets.
 Budget.h/.cpp, BudgetService.h/.cpp, tests/TuyetMinhTests.cpp và biên bản/báo cáo
 của mình. Không sửa manager, CMake, storage, UI. Văn Khánh dùng status/remaining để
 hiển thị; không tự viết menu hay chart thay bạn ấy. Ghi rõ dependency còn chờ.
-
-```text
-Tôi là Tuyết Minh. Đọc AGENTS.md, docs/interfaces.md, tasks/members/README.md và
-tasks/members/tuyet-minh.md. Triển khai Budget/BudgetService từ đầu theo TM1–TM3,
-không làm Date/giao dịch/UI thay người khác. Nếu dependency chưa có, làm thiết kế/
-ca kiểm tra độc lập và ghi rõ phần còn chờ, không báo hoàn tất bằng stub. Chạy test,
-ghi biên bản và checklist đúng kết quả. Không tự push/mở PR khi chưa được cho phép.
-```

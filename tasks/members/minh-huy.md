@@ -1,10 +1,10 @@
 # Minh Huy — xây Date, giao dịch và tìm/lọc
 
-**Chưa có implementation.** Chỉ Transaction interface/core có sẵn, không có
-Income/Expense/Date để audit. Reviewer: Chánh Hưng; bạn review Tuyết Minh.
+**Chưa có implementation.** Đã có Transaction interface và core;
+Income/Expense/Date thuộc phạm vi phát triển của module này. Reviewer: Chánh Hưng; bạn review Tuyết Minh.
 Nhánh: feature/minh-huy-transactions.
 
-Đọc [AGENTS](../../AGENTS.md), [hợp đồng](../../docs/interfaces.md), [chung](README.md).
+Đọc [hướng dẫn đóng góp](../../CONTRIBUTING.md), [hợp đồng](../../docs/interfaces.md), [chung](README.md).
 
 ## Thực hiện
 
@@ -33,11 +33,3 @@ Nhánh: feature/minh-huy-transactions.
 Chỉ tạo file Date, TransactionModels/Transaction.cpp, TransactionQuery và test/
 biên bản của mình. Không tạo RecurringExpense (Bảo Long), Budget, Storage hay UI.
 Core/header chung/CMake giữ nguyên; thiếu API thì đề xuất Chánh Hưng, không tự đổi.
-
-```text
-Tôi là Minh Huy. Đọc AGENTS.md, docs/interfaces.md, tasks/members/README.md và
-tasks/members/minh-huy.md. Code module của tôi chưa có; triển khai MH1–MH4 còn mở,
-giao Date trước. Chỉ làm Date/models/query, không làm phần năm người khác.
-Giữ hợp đồng core, viết test thật, configure/build/CTest, ghi biên bản và cập nhật
-checklist. Không tự push/mở PR khi chưa được tôi cho phép.
-```

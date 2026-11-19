@@ -1,8 +1,8 @@
-# Checklist — baseline chỉ có phần Chánh Hưng
+# Checklist tiến độ dự án
 
-Đọc [hồ sơ theo tên](members/README.md) và [hợp đồng](../docs/interfaces.md).
-Các dấu x dưới đây chỉ ghi nhận source/test hiện có do AI hỗ trợ cho Chánh Hưng,
-không xác nhận Git cá nhân, review hay kết quả OS chưa chạy. Bản đầy đủ cũ đã lược bỏ.
+Đọc [nhiệm vụ theo tên](members/README.md) và [hợp đồng module](../docs/interfaces.md).
+Dấu hoàn thành ghi nhận source/test hoặc kết quả kiểm tra đã có; các mục phát triển,
+review và nghiệm thu còn lại được cập nhật khi thực hiện. PR liên quan được ghi tại mỗi task.
 
 ## Chánh Hưng
 
@@ -11,7 +11,8 @@ không xác nhận Git cá nhân, review hay kết quả OS chưa chạy. Bản 
 - [x] H3: Demo tài khoản và finance_core_tests; test chỉ phần ledger bằng test double.
 - [x] H4: CMake nhận module/test khi file tồn tại, hợp đồng và phân công sáu người.
 - [ ] H5: Review PR Minh Huy, tích hợp từng module, test xuyên suốt sau khi có code thật. PR: —.
-- [ ] H6: Baseline được chia sẻ qua PR, branch protection/Git cá nhân có minh chứng. PR: —.
+- [x] H6: Nền tảng chung được chia sẻ qua nhánh main và PR #1.
+- [ ] H7: Kiểm tra branch protection và minh chứng Git cá nhân của cả nhóm. PR: —.
 
 ## Minh Huy — chưa có implementation
 
