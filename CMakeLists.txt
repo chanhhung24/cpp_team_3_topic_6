@@ -1,0 +1,56 @@
+cmake_minimum_required(VERSION 3.16)
+project(StudentFinance VERSION 0.1 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_library(finance_core src/Types.cpp src/Account.cpp src/FinanceManager.cpp)
+target_include_directories(finance_core PUBLIC include)
+if(MSVC)
+    target_compile_options(finance_core PUBLIC /W4 /utf-8)
+else()
+    target_compile_options(finance_core PUBLIC -Wall -Wextra -Wpedantic)
+endif()
+
+# These files do not exist yet. Members add their own module on their branches.
+# Reconfigure after adding a module; no placeholder implementation is supplied.
+set(finance_modules
+    Date Transaction TransactionQuery Budget BudgetService
+    RecurringExpense RecurringRule RecurringScheduler FinanceStorage InputHelper ReportService ConsoleApp
+)
+set(finance_application_ready TRUE)
+foreach(module IN LISTS finance_modules)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/${module}.cpp")
+        target_sources(finance_core PRIVATE "src/${module}.cpp")
+    else()
+        set(finance_application_ready FALSE)
+    endif()
+endforeach()
+
+add_executable(finance_accounts_demo examples/accounts_demo.cpp)
+target_link_libraries(finance_accounts_demo PRIVATE finance_core)
+if(finance_application_ready AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp")
+    add_executable(student_finance src/main.cpp)
+    target_link_libraries(student_finance PRIVATE finance_core)
+else()
+    message(STATUS "Only Chanh Hung's core is available; full application awaits member modules.")
+endif()
+
+include(CTest)
+if(BUILD_TESTING)
+    function(add_finance_test target source)
+        if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${source}")
+            add_executable(${target} "${source}")
+            target_link_libraries(${target} PRIVATE finance_core)
+            target_compile_definitions(${target} PRIVATE FINANCE_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+            add_test(NAME ${target} COMMAND ${target})
+        endif()
+    endfunction()
+    add_finance_test(finance_core_tests tests/FinanceCoreTests.cpp)
+    add_finance_test(minh_huy_tests tests/MinhHuyTests.cpp)
+    add_finance_test(tuyet_minh_tests tests/TuyetMinhTests.cpp)
+    add_finance_test(bao_long_tests tests/BaoLongTests.cpp)
+    add_finance_test(dang_khoa_tests tests/DangKhoaTests.cpp)
+    add_finance_test(van_khanh_tests tests/VanKhanhTests.cpp)
+endif()
