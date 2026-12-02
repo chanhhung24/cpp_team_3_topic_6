@@ -41,7 +41,7 @@ public:
     Money signedAmount() const override { return amount(); }
     std::string type() const override { return "Income"; }
 };
-.
+
 class Expense : public TransactionRecord {
 public:
     Expense(Id id, Date date, Money amount, Id accountId, std::string category, std::string description);

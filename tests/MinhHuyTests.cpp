@@ -1,6 +1,7 @@
 #include "finance/Date.h"
 #include "finance/FinanceManager.h"
 #include "finance/TransactionModels.h"
+#include "finance/TransactionQuery.h"
 
 #include <functional>
 #include <iostream>
@@ -195,6 +196,105 @@ void recordIntoCore() {
     }, "Core rejects unknown account");
 }
 
+// ---- MH3: filter and query ----
+
+// Ledger recorded out of date order on purpose:
+// id date       account category  type
+// 1  2024-09-05 A       Lương     Income
+// 2  2024-09-01 A       Ăn uống   Expense
+// 3  2024-09-05 B       Đi lại    Expense
+// 4  2024-09-10 A       Ăn uống   Expense
+// 5  2024-08-31 B       Khác      Income
+// 6  2024-09-05 A       Khác      Expense
+class QueryFixture {
+public:
+    QueryFixture() {
+        a = manager.addAccount("Ngân hàng", AccountType::Bank, 0);
+        b = manager.addAccount("Tiền mặt", AccountType::Cash, 0);
+        empty = manager.addAccount("Ví", AccountType::EWallet, 0);
+        addIncome(Date(2024, 9, 5), a, "Lương", 5000000);
+        addExpense(Date(2024, 9, 1), a, "Ăn uống", 100);
+        addExpense(Date(2024, 9, 5), b, "Đi lại", 200);
+        addExpense(Date(2024, 9, 10), a, "Ăn uống", 300);
+        addIncome(Date(2024, 8, 31), b, "Khác", 50);
+        addExpense(Date(2024, 9, 5), a, "Khác", 10);
+    }
+
+    std::vector<Id> ids(const TransactionFilter& filter = {}) const {
+        std::vector<Id> result;
+        for (const Transaction* item : TransactionQuery::query(manager, filter)) result.push_back(item->id());
+        return result;
+    }
+
+    FinanceManager manager;
+    Id a = 0;
+    Id b = 0;
+    Id empty = 0;
+
+private:
+    void addIncome(const Date& date, Id account, const std::string& category, Money amount) {
+        manager.record(std::make_unique<Income>(manager.nextTransactionId(), date, amount, account, category, "Thu"));
+    }
+    void addExpense(const Date& date, Id account, const std::string& category, Money amount) {
+        manager.record(std::make_unique<Expense>(manager.nextTransactionId(), date, amount, account, category, "Chi"));
+    }
+};
+
+using Ids = std::vector<Id>;
+
+void queryAllSortedByDateThenId() {
+    const QueryFixture data;
+    check(data.ids() == Ids({5, 2, 1, 3, 6, 4}), "Empty filter: all, sorted by date then ID");
+    const auto result = TransactionQuery::query(data.manager);
+    check(result.size() == 6 && result.front()->date() == Date(2024, 8, 31), "Pointers to manager records");
+    const FinanceManager none;
+    check(TransactionQuery::query(none).empty(), "Empty ledger");
+}
+
+void queryDateRanges() {
+    const QueryFixture data;
+    const Date day(2024, 9, 5);
+    check(data.ids({day, day}) == Ids({1, 3, 6}), "Single day, same-day IDs ascending");
+    check(data.ids({day}) == Ids({1, 3, 6, 4}), "Open upper bound, inclusive from");
+    check(data.ids({std::nullopt, Date(2024, 9, 1)}) == Ids({5, 2}), "Open lower bound, inclusive to");
+    check(data.ids({Date(2024, 9, 1), Date(2024, 9, 4)}) == Ids({2}), "Range between records");
+    check(data.ids({Date(2024, 8, 31), Date(2024, 9, 30)}) == Ids({5, 2, 1, 3, 6, 4}), "Month boundary");
+    check(data.ids({Date(2025, 1, 1)}).empty(), "Range after all records");
+    check(data.ids({Date(2024, 9, 6), Date(2024, 9, 9)}).empty(), "Gap without records");
+    rejects([] { TransactionFilter(Date(2024, 9, 10), Date(2024, 9, 1)); }, "Inverted range");
+}
+
+void queryCategoryAndAccount() {
+    const QueryFixture data;
+    check(data.ids({std::nullopt, std::nullopt, "Ăn uống"}) == Ids({2, 4}), "Category");
+    check(data.ids({std::nullopt, std::nullopt, "Khác"}) == Ids({5, 6}), "Shared category for income+expense");
+    check(data.ids({std::nullopt, std::nullopt, "Giải trí"}).empty(), "Valid category without records");
+    check(data.ids({std::nullopt, std::nullopt, std::nullopt, data.a}) == Ids({2, 1, 6, 4}), "Account A");
+    check(data.ids({std::nullopt, std::nullopt, std::nullopt, data.b}) == Ids({5, 3}), "Account B");
+    check(data.ids({std::nullopt, std::nullopt, std::nullopt, data.empty}).empty(), "Account without records");
+    rejects([&data] { data.ids({std::nullopt, std::nullopt, std::nullopt, 99}); }, "Unknown account");
+    rejects([] { TransactionFilter(std::nullopt, std::nullopt, std::nullopt, 0); }, "Account ID 0");
+    rejects([] { TransactionFilter(std::nullopt, std::nullopt, "Mua sắm"); }, "Unknown category");
+    rejects([] { TransactionFilter(std::nullopt, std::nullopt, ""); }, "Empty category");
+}
+
+void queryCombinedAnd() {
+    const QueryFixture data;
+    check(data.ids({Date(2024, 9, 2), std::nullopt, "Ăn uống", data.a}) == Ids({4}), "Date + category + account");
+    check(data.ids({Date(2024, 9, 5), Date(2024, 9, 5), std::nullopt, data.a}) == Ids({1, 6}), "Day + account");
+    check(data.ids({std::nullopt, std::nullopt, "Đi lại", data.a}).empty(), "AND, not OR");
+    const TransactionFilter filter(Date(2024, 9, 1), Date(2024, 9, 30), "Ăn uống", data.a);
+    check(filter.from() && *filter.from() == Date(2024, 9, 1) && filter.to() && filter.category() &&
+          filter.accountId() && *filter.accountId() == data.a, "Filter getters");
+    check(!TransactionFilter().from() && !TransactionFilter().accountId(), "Default filter is empty");
+}
+
+void queryAfterUndo() {
+    QueryFixture data;
+    check(data.manager.undoLastManualTransaction(), "Undo last record (ID 6)");
+    check(data.ids({Date(2024, 9, 5), Date(2024, 9, 5)}) == Ids({1, 3}), "Undone record disappears");
+}
+
 }
 
 int main() {
@@ -209,7 +309,12 @@ int main() {
         {"model_fields_and_sign", modelsStoreDataAndSign},
         {"model_polymorphism", polymorphismThroughInterface},
         {"model_invalid_data", modelsRejectInvalidData},
-        {"model_record_into_core", recordIntoCore}
+        {"model_record_into_core", recordIntoCore},
+        {"query_all_sorted", queryAllSortedByDateThenId},
+        {"query_date_ranges", queryDateRanges},
+        {"query_category_account", queryCategoryAndAccount},
+        {"query_combined_and", queryCombinedAnd},
+        {"query_after_undo", queryAfterUndo}
     };
     int failures = 0;
     for (const auto& test : tests) {
