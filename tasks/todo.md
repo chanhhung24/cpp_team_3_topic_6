@@ -14,12 +14,12 @@ review và nghiệm thu còn lại được cập nhật khi thực hiện. PR l
 - [x] H6: Nền tảng chung được chia sẻ qua nhánh main và PR #1.
 - [ ] H7: Kiểm tra branch protection và minh chứng Git cá nhân của cả nhóm. PR: —.
 
-## Minh Huy — chưa có implementation
+## Minh Huy — đã có Date/models/query, chờ PR và review
 
-- [ ] MH1: Date và test ngày chuẩn, năm nhuận, tháng/ngày sai. Giao sớm để các module dùng. PR: —.
-- [ ] MH2: TransactionRecord/Income/Expense, danh mục và invariant, test lớp thật/đa hình. PR: —.
-- [ ] MH3: TransactionFilter/TransactionQuery, test AND/biên ngày/sort/rỗng. PR: —.
-- [ ] MH4: Biên bản cá nhân, phần báo cáo; review Tuyết Minh. PR: —.
+- [x] MH1: Date và test ngày chuẩn, năm nhuận, tháng/ngày sai. Giao sớm để các module dùng. PR: —.
+- [x] MH2: TransactionRecord/Income/Expense, danh mục và invariant, test lớp thật/đa hình. PR: —.
+- [x] MH3: TransactionFilter/TransactionQuery, test AND/biên ngày/sort/rỗng. PR: —.
+- [ ] MH4: Biên bản cá nhân, phần báo cáo (đã viết); review Tuyết Minh (chờ PR). PR: —.
 
 ## Tuyết Minh — chưa có implementation
 
@@ -65,5 +65,5 @@ ctest --test-dir build -C Debug --output-on-failure
 ctest --test-dir build -N
 ```
 
-Hiện chỉ có finance_core_tests (7 nhóm kiểm tra lõi bên trong), chưa có năm test
-module. CI xanh hiện tại không có nghĩa phần các bạn kia đã xong.
+Hiện có finance_core_tests (7 nhóm kiểm tra lõi) và minh_huy_tests (16 nhóm);
+chưa có bốn test module còn lại. CI xanh hiện tại không có nghĩa phần các bạn kia đã xong.
