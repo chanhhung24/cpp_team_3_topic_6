@@ -2,13 +2,34 @@
 
 #include <algorithm>
 #include <array>
+#include <cctype>
 #include <iomanip>
 #include <limits>
 #include <stdexcept>
+#include <utility>
 
 namespace finance {
 
 namespace {
+
+class StreamStateGuard {
+public:
+    explicit StreamStateGuard(std::ostream& stream)
+        : stream_(stream), flags_(stream.flags()), fill_(stream.fill()) {}
+
+    ~StreamStateGuard() {
+        stream_.flags(flags_);
+        stream_.fill(fill_);
+    }
+
+    StreamStateGuard(const StreamStateGuard&) = delete;
+    StreamStateGuard& operator=(const StreamStateGuard&) = delete;
+
+private:
+    std::ostream& stream_;
+    std::ios_base::fmtflags flags_;
+    char fill_;
+};
 
 bool trySafeSubtract(Money left, Money right, Money& outResult) {
     if (right > 0 && left < std::numeric_limits<Money>::min() + right) {
@@ -21,7 +42,73 @@ bool trySafeSubtract(Money left, Money right, Money& outResult) {
     return true;
 }
 
+bool isValidSingleLineText(const std::string& text) {
+    if (text.empty()) {
+        return false;
+    }
+    bool hasNonSpace = false;
+    for (unsigned char ch : text) {
+        if (ch == '\r' || ch == '\n' || ch == '\0') {
+            return false;
+        }
+        if (!std::isspace(ch)) {
+            hasNonSpace = true;
+        }
+    }
+    return hasNonSpace;
+}
+
 } // namespace
+
+MonthlySummary::MonthlySummary(int month, Money income, Money expense)
+    : month_(month), income_(income), expense_(expense) {
+    if (month_ < 1 || month_ > 12) {
+        throw std::invalid_argument("MonthlySummary month must be between 1 and 12");
+    }
+    if (income_ < 0) {
+        throw std::invalid_argument("MonthlySummary income cannot be negative");
+    }
+    if (expense_ < 0) {
+        throw std::invalid_argument("MonthlySummary expense cannot be negative");
+    }
+}
+
+BudgetReportRow::BudgetReportRow(std::string category, std::string period, Money limit, Money spent)
+    : category_(std::move(category)),
+      period_(std::move(period)),
+      limit_(limit),
+      spent_(spent) {
+    if (!isValidSingleLineText(category_)) {
+        throw std::invalid_argument("BudgetReportRow category must be non-empty single-line text");
+    }
+    if (!isValidSingleLineText(period_)) {
+        throw std::invalid_argument("BudgetReportRow period must be non-empty single-line text");
+    }
+    if (limit_ < 0) {
+        throw std::invalid_argument("BudgetReportRow limit cannot be negative");
+    }
+    if (spent_ < 0) {
+        throw std::invalid_argument("BudgetReportRow spent cannot be negative");
+    }
+}
+
+BudgetReportStatus BudgetReportRow::status() const noexcept {
+    if (spent_ < limit_) {
+        return BudgetReportStatus::Below;
+    }
+    if (spent_ == limit_) {
+        return BudgetReportStatus::Reached;
+    }
+    return BudgetReportStatus::Exceeded;
+}
+
+Money BudgetReportRow::remaining() const {
+    Money rem = 0;
+    if (!trySafeSubtract(limit_, spent_, rem)) {
+        throw std::overflow_error("BudgetReportRow remaining overflow");
+    }
+    return rem;
+}
 
 int ReportService::computeBarLength(Money value, Money maxValue, int maxWidth) {
     if (value <= 0 || maxValue <= 0 || maxWidth <= 0) {
@@ -42,6 +129,8 @@ int ReportService::computeBarLength(Money value, Money maxValue, int maxWidth) {
 }
 
 void ReportService::printAccountsTable(std::ostream& out, const FinanceManager& manager) const {
+    StreamStateGuard guard(out);
+
     out << "\n=== ACCOUNTS SUMMARY ===\n";
     const auto& accMap = manager.accounts();
     if (accMap.empty()) {
@@ -49,7 +138,7 @@ void ReportService::printAccountsTable(std::ostream& out, const FinanceManager& 
         return;
     }
 
-    out << std::left
+    out << std::left << std::setfill(' ')
         << std::setw(6) << "ID"
         << std::setw(22) << "Name"
         << std::setw(12) << "Type"
@@ -89,6 +178,8 @@ void ReportService::printAccountsTable(std::ostream& out, const FinanceManager& 
 }
 
 void ReportService::printTransactionsTable(std::ostream& out, const FinanceManager& manager) const {
+    StreamStateGuard guard(out);
+
     out << "\n=== TRANSACTIONS HISTORY ===\n";
     const auto& txs = manager.transactions();
     if (txs.empty()) {
@@ -96,7 +187,7 @@ void ReportService::printTransactionsTable(std::ostream& out, const FinanceManag
         return;
     }
 
-    out << std::left
+    out << std::left << std::setfill(' ')
         << std::setw(6) << "ID"
         << std::setw(8) << "AccID"
         << std::setw(12) << "Type"
@@ -135,7 +226,6 @@ void ReportService::printTransactionsTable(std::ostream& out, const FinanceManag
             }
         } else if (signedAmt < 0 && !expenseOverflow) {
             try {
-                // Convert negative signedAmount to positive magnitude safely
                 if (signedAmt == std::numeric_limits<Money>::min()) {
                     expenseOverflow = true;
                 } else {
@@ -162,13 +252,15 @@ void ReportService::printTransactionsTable(std::ostream& out, const FinanceManag
 }
 
 void ReportService::printBudgetTable(std::ostream& out, const std::vector<BudgetReportRow>& budgets) const {
+    StreamStateGuard guard(out);
+
     out << "\n=== BUDGET STATUS ===\n";
     if (budgets.empty()) {
         out << "No budgets configured.\n";
         return;
     }
 
-    out << std::left
+    out << std::left << std::setfill(' ')
         << std::setw(18) << "Category"
         << std::setw(12) << "Period"
         << std::right
@@ -176,21 +268,34 @@ void ReportService::printBudgetTable(std::ostream& out, const std::vector<Budget
         << std::setw(16) << "Spent"
         << std::setw(16) << "Remaining"
         << "  " << std::left << "Status" << "\n";
-    out << std::string(92, '-') << "\n";
+    out << std::string(106, '-') << "\n";
 
     for (const auto& row : budgets) {
         Money remaining = 0;
-        bool remOk = trySafeSubtract(row.limit, row.spent, remaining);
-        bool exceeded = row.spent > row.limit;
+        bool remOk = trySafeSubtract(row.limit(), row.spent(), remaining);
+
+        std::string statusText;
+        BudgetReportStatus st = row.status();
+        if (st == BudgetReportStatus::Below) {
+            statusText = "BELOW (Trong han muc, con " +
+                         (remOk ? std::to_string(remaining) : std::string("OVERFLOW")) + ")";
+        } else if (st == BudgetReportStatus::Reached) {
+            statusText = "REACHED (Da dat han muc, con 0)";
+        } else {
+            Money exceededBy = 0;
+            bool excOk = trySafeSubtract(row.spent(), row.limit(), exceededBy);
+            statusText = "EXCEEDED (Vuot han muc " +
+                         (excOk ? std::to_string(exceededBy) : std::string("OVERFLOW")) + ")";
+        }
 
         out << std::left
-            << std::setw(18) << row.category
-            << std::setw(12) << row.period
+            << std::setw(18) << row.category()
+            << std::setw(12) << row.period()
             << std::right
-            << std::setw(16) << row.limit
-            << std::setw(16) << row.spent
+            << std::setw(16) << row.limit()
+            << std::setw(16) << row.spent()
             << std::setw(16) << (remOk ? std::to_string(remaining) : "OVERFLOW")
-            << "  " << std::left << (exceeded ? "EXCEEDED" : "WITHIN") << "\n";
+            << "  " << std::left << statusText << "\n";
     }
 }
 
@@ -199,19 +304,21 @@ void ReportService::printAnnualReport(
     int year,
     const std::vector<MonthlySummary>& monthlyData,
     bool asciiMode) const {
+    StreamStateGuard guard(out);
+
     std::array<Money, 13> incomeByMonth{};
     std::array<Money, 13> expenseByMonth{};
     std::array<bool, 13> monthOverflow{};
 
     for (const auto& item : monthlyData) {
-        if (item.month < 1 || item.month > 12) {
+        int m = item.month();
+        if (m < 1 || m > 12) {
             continue;
         }
-        int m = item.month;
         if (!monthOverflow[m]) {
             try {
-                incomeByMonth[m] = checkedAdd(incomeByMonth[m], item.income);
-                expenseByMonth[m] = checkedAdd(expenseByMonth[m], std::max<Money>(0, item.expense));
+                incomeByMonth[m] = checkedAdd(incomeByMonth[m], item.income());
+                expenseByMonth[m] = checkedAdd(expenseByMonth[m], std::max<Money>(0, item.expense()));
             } catch (const std::overflow_error&) {
                 monthOverflow[m] = true;
             }
@@ -261,7 +368,8 @@ void ReportService::printAnnualReport(
             bar += barUnit;
         }
 
-        out << "Month " << std::setw(2) << std::setfill('0') << m << std::setfill(' ')
+        out << "Month " << std::right << std::setw(2) << std::setfill('0') << m
+            << std::setfill(' ')
             << " | Exp: " << std::right << std::setw(14) << expenseByMonth[m]
             << " | " << std::left << std::setw(kMaxBarWidth) << bar << "\n";
     }

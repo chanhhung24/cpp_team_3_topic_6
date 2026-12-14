@@ -1,6 +1,8 @@
+#include <iomanip>
 #include <iostream>
 #include <limits>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -16,6 +18,41 @@ bool check(bool condition, const std::string& message) {
         return false;
     }
     return true;
+}
+
+template <typename Func>
+bool expectInvalidArgument(Func&& fn, const std::string& message) {
+    try {
+        fn();
+    } catch (const std::invalid_argument&) {
+        return true;
+    } catch (...) {
+        std::cerr << "[FAIL] " << message << " (unexpected exception type)\n";
+        return false;
+    }
+    std::cerr << "[FAIL] " << message << " (expected std::invalid_argument)\n";
+    return false;
+}
+
+bool verifyAllTwelveMonthLabels(const std::string& text, const std::string& context) {
+    bool ok = true;
+    for (int m = 1; m <= 12; ++m) {
+        std::string label = (m < 10)
+            ? ("Month 0" + std::to_string(m))
+            : ("Month " + std::to_string(m));
+        ok &= check(text.find(label) != std::string::npos, context + ": missing " + label);
+    }
+
+    std::size_t firstMonth10 = text.find("Month 10");
+    ok &= check(firstMonth10 != std::string::npos, context + ": Month 10 not found");
+    if (firstMonth10 != std::string::npos) {
+        ok &= check(
+            text.find("Month 10", firstMonth10 + 1) == std::string::npos,
+            context + ": duplicate Month 10 detected (left-alignment fill bug)");
+    }
+    ok &= check(text.find("Month 20") == std::string::npos, context + ": unexpected Month 20");
+    ok &= check(text.find("Month 30") == std::string::npos, context + ": unexpected Month 30");
+    return ok;
 }
 
 bool testInputHelperValidationAndEof() {
@@ -87,13 +124,12 @@ bool testReportServiceEdgeCases() {
     bool ok = true;
     finance::ReportService report;
 
-    // 1. Empty / zero-expense annual chart should not divide by zero
+    // 1. Empty / zero-expense annual chart should render Month 01..Month 12 without division by zero
     {
         std::ostringstream out;
         report.printAnnualReport(out, 2026, {}, true);
         std::string text = out.str();
-        ok &= check(text.find("Month 01") != std::string::npos, "Annual report should print Month 01");
-        ok &= check(text.find("Month 12") != std::string::npos, "Annual report should print Month 12");
+        ok &= verifyAllTwelveMonthLabels(text, "Empty annual report");
         ok &= check(text.find("Annual Total Expense: 0") != std::string::npos, "Empty annual expense should be 0");
     }
 
@@ -106,17 +142,68 @@ bool testReportServiceEdgeCases() {
         ok &= check(halfLen >= 14 && halfLen <= 15, "Half of huge value should scale proportionally without overflow");
 
         std::vector<finance::MonthlySummary> data = {
-            {1, huge, huge},
-            {6, 0, huge / 2}
+            finance::MonthlySummary(1, huge, huge),
+            finance::MonthlySummary(6, 0, huge / 2)
         };
         std::ostringstream outAscii;
         report.printAnnualReport(outAscii, 2026, data, true);
         std::string asciiText = outAscii.str();
+        ok &= verifyAllTwelveMonthLabels(asciiText, "Large value annual report");
         ok &= check(asciiText.find("##############################") != std::string::npos, "ASCII mode should render 30 '#' characters for max month");
         ok &= check(asciiText.find("\xE2\x96\x88") == std::string::npos, "ASCII mode must not contain UTF-8 block characters");
     }
 
-    // 3. Account total overflow must not block viewing individual account balances
+    // 3. Budget table must distinguish Below (99/100), Reached (100/100), and Exceeded (101/100)
+    {
+        finance::BudgetReportRow belowRow("An uong", "2026-12", 100, 99);
+        finance::BudgetReportRow reachedRow("Di lai", "2026-12", 100, 100);
+        finance::BudgetReportRow exceededRow("Mua sam", "2026-12", 100, 101);
+
+        ok &= check(belowRow.status() == finance::BudgetReportStatus::Below && belowRow.remaining() == 1,
+                    "99/100 should have Below status and remaining 1");
+        ok &= check(reachedRow.status() == finance::BudgetReportStatus::Reached && reachedRow.remaining() == 0,
+                    "100/100 should have Reached status and remaining 0");
+        ok &= check(exceededRow.status() == finance::BudgetReportStatus::Exceeded && exceededRow.remaining() == -1,
+                    "101/100 should have Exceeded status and remaining -1");
+
+        std::ostringstream out;
+        report.printBudgetTable(out, {belowRow, reachedRow, exceededRow});
+        std::string text = out.str();
+
+        ok &= check(text.find("Trong han muc, con 1") != std::string::npos,
+                    "Budget 99/100 should report 'Trong han muc, con 1'");
+        ok &= check(text.find("Da dat han muc, con 0") != std::string::npos,
+                    "Budget 100/100 should report 'Da dat han muc, con 0'");
+        ok &= check(text.find("Vuot han muc 1") != std::string::npos,
+                    "Budget 101/100 should report 'Vuot han muc 1'");
+    }
+
+    // 4. Sequential reports on the same stream must preserve clean formatting state
+    {
+        finance::FinanceManager manager;
+        manager.addAccount("Cash", finance::AccountType::Cash, 1000);
+
+        std::vector<finance::BudgetReportRow> budgets = {
+            finance::BudgetReportRow("Tien nha", "2026-12", 500, 500)
+        };
+        std::vector<finance::MonthlySummary> monthly = {
+            finance::MonthlySummary(1, 2000, 500),
+            finance::MonthlySummary(12, 3000, 1000)
+        };
+
+        std::ostringstream sharedOut;
+        sharedOut << std::left << std::setfill('*');
+        report.printAccountsTable(sharedOut, manager);
+        report.printBudgetTable(sharedOut, budgets);
+        report.printAnnualReport(sharedOut, 2026, monthly, true);
+
+        std::string combined = sharedOut.str();
+        ok &= verifyAllTwelveMonthLabels(combined, "Sequential reports on shared stream");
+        ok &= check(combined.find("Da dat han muc, con 0") != std::string::npos,
+                    "Sequential reports should preserve budget reached output");
+    }
+
+    // 5. Account total overflow must not block viewing individual account balances
     {
         finance::FinanceManager manager;
         const finance::Money nearMax = std::numeric_limits<finance::Money>::max() - 100;
@@ -131,6 +218,33 @@ bool testReportServiceEdgeCases() {
         ok &= check(text.find(std::to_string(nearMax)) != std::string::npos, "Individual near-max balance must still be displayed");
         ok &= check(text.find("Cash Wallet") != std::string::npos, "Individual account Cash Wallet must still be displayed");
         ok &= check(text.find("OVERFLOW") != std::string::npos, "Total balance overflow should be reported safely");
+    }
+
+    // 6. Encapsulation and validation checks on MonthlySummary & BudgetReportRow classes
+    {
+        ok &= expectInvalidArgument([]() {
+            finance::MonthlySummary badMonth(0, 100, 50);
+        }, "MonthlySummary should reject month < 1");
+
+        ok &= expectInvalidArgument([]() {
+            finance::MonthlySummary badMonthHigh(13, 100, 50);
+        }, "MonthlySummary should reject month > 12");
+
+        ok &= expectInvalidArgument([]() {
+            finance::MonthlySummary negativeExpense(5, 100, -1);
+        }, "MonthlySummary should reject negative expense");
+
+        ok &= expectInvalidArgument([]() {
+            finance::BudgetReportRow emptyCat("   ", "2026-12", 100, 50);
+        }, "BudgetReportRow should reject blank category");
+
+        ok &= expectInvalidArgument([]() {
+            finance::BudgetReportRow multilinePeriod("Food", "2026\n12", 100, 50);
+        }, "BudgetReportRow should reject newline in period");
+
+        ok &= expectInvalidArgument([]() {
+            finance::BudgetReportRow negativeLimit("Food", "2026-12", -10, 0);
+        }, "BudgetReportRow should reject negative limit");
     }
 
     return ok;
