@@ -11,7 +11,7 @@ Reviewer: Văn Khánh. Chánh Hưng review PR của Minh Huy.
 - FinanceManager sở hữu unique_ptr<Transaction>, record manual, số dư/tổng,
   stack undo, recordRecurringBatch cho ghi sổ nguyên đợt.
 - Transaction.h là interface chung cho các lớp nghiệp vụ.
-- CMake/CI, demo tài khoản, test lõi và hợp đồng phối hợp module.
+- Biên dịch trực tiếp/CI, demo tài khoản, test lõi và hợp đồng phối hợp module.
 
 ## Việc tiếp theo
 
@@ -26,11 +26,11 @@ Reviewer: Văn Khánh. Chánh Hưng review PR của Minh Huy.
 ## Phạm vi file
 
 Types.h/.cpp, Account.h/.cpp, Transaction.h (interface), FinanceManager.h/.cpp,
-CMake, workflow, examples/accounts_demo.cpp, tests/FinanceCoreTests.cpp và tài liệu
+scripts/, workflow, examples/accounts_demo.cpp, tests/FinanceCoreTests.cpp và tài liệu
 chung. Các module nghiệp vụ/giao diện còn lại theo phân công từng thành viên.
 
 ## Nghiệm thu
 
-Configure/build/CTest theo README; hiện finance_core_tests có bảy nhóm. Demo tài
+Biên dịch/chạy test theo README; hiện FinanceCoreTests có bảy nhóm. Demo tài
 khoản tổng 1.500.000 VND. Sau tích hợp cần thêm kiểm tra xuyên suốt bằng model thật;
 kết quả demo tài khoản không thay cho nghiệm thu sản phẩm hoàn chỉnh.

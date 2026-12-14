@@ -26,10 +26,10 @@ Nhánh: feature/minh-huy-transactions.
 - Income/Expense thực có dấu đúng; tiền 0/âm, category sai loại và text sai bị từ chối.
 - Record 5.000.000 thu, 200.000 chi → số dư 4.800.000; undo cập nhật đúng.
 - Filter một ngày/cận mở/kết hợp/rỗng/đảo ngược/cùng ngày ID tăng.
-- Configure lại: minh_huy_tests xuất hiện, cùng finance_core_tests đều vượt.
+- Biên dịch riêng MinhHuyTests và FinanceCoreTests; cả hai đều vượt.
 
 ## Ranh giới
 
 Chỉ tạo file Date, TransactionModels/Transaction.cpp, TransactionQuery và test/
 biên bản của mình. Không tạo RecurringExpense (Bảo Long), Budget, Storage hay UI.
-Core/header chung/CMake giữ nguyên; thiếu API thì đề xuất Chánh Hưng, không tự đổi.
+Core/header chung/cấu hình biên dịch giữ nguyên; thiếu API thì đề xuất Chánh Hưng, không tự đổi.

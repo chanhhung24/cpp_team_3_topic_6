@@ -31,4 +31,4 @@ Nhánh: feature/bao-long-recurring.
 
 Chỉ ba cặp file RecurringExpense/RecurringRule/RecurringScheduler, test/biên bản
 của mình. Friend FinanceStorage để restore rule/counter; không viết CSV thay Đăng
-Khoa hoặc sửa manager/CMake. Chờ Date/models thật, không tạo bản copy thay Minh Huy.
+Khoa hoặc sửa manager/cấu hình biên dịch. Chờ Date/models thật, không tạo bản copy thay Minh Huy.

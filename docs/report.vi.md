@@ -14,11 +14,11 @@ kiến thức OOP, STL, quản lý tài nguyên và file stream trong C++17.
 
 ## Tiến độ và kết quả hiện có
 
-Đã có Types, Account, Transaction interface, FinanceManager, CMake/CI, demo tài
+Đã có Types, Account, Transaction interface, FinanceManager, biên dịch trực tiếp/CI, demo tài
 khoản và kiểm thử lõi. Các module giao dịch cụ thể, ngân sách, định kỳ, persistence
 và giao diện đang chờ hoàn thiện theo kế hoạch. Chưa nghiệm thu đủ bảy yêu cầu.
 
-Phần lõi đã build Debug trên macOS, CTest 1/1 executable với bảy nhóm kiểm thử.
+Phần lõi đã build Debug trên macOS, executable FinanceCoreTests với bảy nhóm kiểm thử.
 Chi tiết ở [biên bản kiểm thử lõi](reviews/chanh-hung.md). Các thành viên bổ sung
 kết quả module sau khi triển khai và kiểm tra thực tế.
 

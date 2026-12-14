@@ -33,39 +33,55 @@ Các lớp giao dịch cụ thể, Date/Query, ngân sách, lịch định kỳ,
 diện hoàn chỉnh đang chờ triển khai theo phân công. Hiện chưa có sản phẩm terminal
 đáp ứng đủ bảy chức năng; `finance_accounts_demo` chỉ minh họa phần tài khoản.
 
-## Build và kiểm thử
+## Biên dịch và kiểm thử
 
-Cần CMake 3.16+ và compiler C++17. Windows có thể dùng Visual Studio với thành phần
-Desktop development with C++, hoặc MinGW/Ninja. Không cần thư viện C++ ngoài.
+Cần trình biên dịch hỗ trợ C++17: GCC (`g++`) hoặc Clang (`clang++`). Trên Windows,
+có thể dùng GCC từ MinGW-w64 và mở PowerShell với `g++` trong PATH. Không cần thư
+viện ngoài hoặc công cụ quản lý build. Các lệnh bên dưới chạy tại thư mục gốc repo.
 
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
-cmake --build build --config Debug --parallel
-ctest --test-dir build -C Debug --output-on-failure
-```
-
-Chạy demo trên macOS/Linux:
+Ví dụ biên dịch phần lõi hiện có trên macOS/Linux:
 
 ```sh
+mkdir -p build
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/Types.cpp src/Account.cpp src/FinanceManager.cpp examples/accounts_demo.cpp -o build/finance_accounts_demo
 ./build/finance_accounts_demo
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/Types.cpp src/Account.cpp src/FinanceManager.cpp tests/FinanceCoreTests.cpp -o build/FinanceCoreTests
+./build/FinanceCoreTests
 ```
 
-Windows PowerShell với generator Visual Studio:
+Windows PowerShell dùng cùng lệnh biên dịch, thêm đuôi `.exe` cho file đầu ra và
+chạy bằng `.\build\FinanceCoreTests.exe` hoặc `.\build\finance_accounts_demo.exe`.
+Tạo thư mục bằng `New-Item -ItemType Directory -Force build`.
+
+## Chạy toàn bộ phần đã có
+
+Để tránh gõ lại các lệnh, có hai script tùy chọn. Chúng chỉ gọi trực tiếp compiler
+cho từng executable, sau đó chạy từng file test; không cần học công cụ build khác.
+
+```sh
+bash scripts/build.sh
+# Dùng Clang nếu muốn:
+CXX=clang++ bash scripts/build.sh
+```
+
+Windows PowerShell:
 
 ```powershell
-.\build\Debug\finance_accounts_demo.exe
+./scripts/build.ps1
+# Chỉ định compiler khác nếu đã cài:
+./scripts/build.ps1 -Compiler clang++
 ```
 
-Demo tạo Tiền mặt 500.000 VND, Ngân hàng 1.000.000 VND, Ví 0; tổng 1.500.000 VND.
-CLion: mở repo như project CMake, chọn `finance_accounts_demo` hoặc `finance_core_tests`.
-Có thể dùng CMake bundled của CLion nếu CMake chưa có trong PATH.
+Mỗi `tests/*Tests.cpp` có `main()` riêng, biên dịch thành `build/<TênFile>`
+(Windows có `.exe`). Script dừng khi compiler hoặc test thất bại. Danh sách source
+là `src/*.cpp` trừ `src/main.cpp`; mỗi executable chỉ chứa một hàm main. Khi có
+`src/main.cpp`, script biên dịch thêm `student_finance`; hiện file này chưa có.
+Không dùng file thực thi cũ để kết luận một lần biên dịch bị lỗi đã thành công.
 
-## Thêm module và kiểm tra tích hợp
+Demo tài khoản tạo tổng 1.500.000 VND. Đối với module trên nhánh riêng, chạy tại
+nhánh chứa đầy đủ dependency hoặc tích hợp dependency qua PR trước. Thiếu header
+của nhánh khác phải báo rõ, không tạo bản mô phỏng để báo test đã vượt qua.
 
-Tạo file theo hợp đồng module rồi configure lại để CMake nhận source/test. Target
-`student_finance` chỉ được tạo khi đủ module và src/main.cpp. Mỗi module có target
-kiểm thử riêng; xem `ctest --test-dir build -N` để biết test nào đã đăng ký.
-
-Workflow `.github/workflows/build.yml` build/test trên Windows, macOS và Linux.
-CI chỉ kiểm tra các source/test hiện có, không thay cho nghiệm thu chức năng còn thiếu.
-Mỗi người làm nhánh riêng, mở PR, chạy kiểm thử và bổ sung phần báo cáo của mình.
+Workflow `.github/workflows/build.yml` dùng các lệnh biên dịch trực tiếp trên
+Windows, macOS và Linux. Kết quả workflow cũ không xác nhận cấu hình mới; xem lần
+chạy thực tế sau khi push. Mỗi thành viên chạy lại test liên quan trước khi mở PR.

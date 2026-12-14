@@ -6,7 +6,7 @@ Tài liệu dành cho các thành viên phát triển dự án Student Finance. 
 
 ## Công nghệ và tổ chức mã nguồn
 
-- C++17, CMake, thư viện chuẩn; ứng dụng terminal, hỗ trợ Windows và macOS.
+- C++17, trình biên dịch GCC/Clang, thư viện chuẩn; ứng dụng terminal, hỗ trợ Windows và macOS.
 - Header tại `include/finance`, source tại `src`, kiểm thử tại `tests`.
 - Namespace `finance`; class PascalCase, hàm/biến camelCase, thuộc tính camelCase_.
 - File theo tên class, UTF-8, thụt 4 dấu cách, ngoặc mở cùng dòng, `#pragma once`.
@@ -44,14 +44,17 @@ Tài liệu dành cho các thành viên phát triển dự án Student Finance. 
 ## Kiểm thử và Git
 
 ```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
-cmake --build build --config Debug --parallel
-ctest --test-dir build -C Debug --output-on-failure
+bash scripts/build.sh
 ```
 
-- Mỗi module có executable test riêng, kiểm tra tường minh và mã thoát thất bại;
+Windows PowerShell: `./scripts/build.ps1`. Hoặc biên dịch từng executable bằng
+lệnh trực tiếp trong README. Script là tiện ích tùy chọn, không phải kiến thức
+môn học bắt buộc.
+
+- Mỗi module có file test riêng với main, kiểm tra tường minh và mã thoát thất bại;
   không dùng assert để Release vẫn kiểm tra. Chạy cả test core và module liên quan.
-- Configure lại khi thêm file source/test; kiểm tra danh sách bằng `ctest -N`.
+- Khi thêm file source/test, chạy lại script hoặc bổ sung source vào lệnh compiler.
+  Mỗi executable chỉ chứa một file có main; không ghép nhiều file test thành một.
 - Mục tiêu build sạch warning với -Wall/-Wextra/-Wpedantic hoặc /W4.
 - Làm đúng phần phân công; phối hợp trước khi sửa file dùng chung. Mỗi người cập
   nhật checklist, biên bản kiểm thử và nội dung báo cáo của mình.

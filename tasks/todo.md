@@ -6,10 +6,10 @@ review và nghiệm thu còn lại được cập nhật khi thực hiện. PR l
 
 ## Chánh Hưng
 
-- [x] H1: C++17/CMake/CI, Types/Money, Account và Transaction interface.
+- [x] H1: C++17/biên dịch trực tiếp/CI, Types/Money, Account và Transaction interface.
 - [x] H2: Manager ownership, record, số dư, stack undo, ranh giới batch atomic.
-- [x] H3: Demo tài khoản và finance_core_tests; test chỉ phần ledger bằng test double.
-- [x] H4: CMake nhận module/test khi file tồn tại, hợp đồng và phân công sáu người.
+- [x] H3: Demo tài khoản và FinanceCoreTests; test chỉ phần ledger bằng test double.
+- [x] H4: Lệnh/script biên dịch nhận source/test hiện có, hợp đồng và phân công sáu người.
 - [ ] H5: Review PR Minh Huy, tích hợp từng module, test xuyên suốt sau khi có code thật. PR: —.
 - [x] H6: Nền tảng chung được chia sẻ qua nhánh main và PR #1.
 - [ ] H7: Kiểm tra branch protection và minh chứng Git cá nhân của cả nhóm. PR: —.
@@ -59,11 +59,11 @@ review và nghiệm thu còn lại được cập nhật khi thực hiện. PR l
 ## Kiểm tra
 
 ```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
-cmake --build build --config Debug --parallel
-ctest --test-dir build -C Debug --output-on-failure
-ctest --test-dir build -N
+bash scripts/build.sh
 ```
 
-Hiện chỉ có finance_core_tests (7 nhóm kiểm tra lõi bên trong), chưa có năm test
-module. CI xanh hiện tại không có nghĩa phần các bạn kia đã xong.
+Windows PowerShell: `./scripts/build.ps1`. Xem README nếu muốn gõ trực tiếp từng
+lệnh compiler. Chỉ file test có thật và đã chạy mới được ghi kết quả thành công.
+
+Hiện chỉ có FinanceCoreTests (bảy nhóm kiểm tra lõi bên trong), chưa có năm test
+module trên main. CI xanh hiện tại không có nghĩa phần các bạn kia đã xong.
