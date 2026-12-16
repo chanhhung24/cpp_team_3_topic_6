@@ -20,7 +20,7 @@ PDF nói nhóm hai người được giữ nguyên trong bản dịch; quy trìn
 | Người | Việc thực hiện | Hiện trạng | Hồ sơ |
 |---|---|---|---|
 | Chánh Hưng | Build/CI, Account, ghi sổ/số dư/ownership/undo, hợp đồng, tích hợp | Phần lõi đã có; tiếp tục tích hợp và review | [chanh-hung](members/chanh-hung.md) |
-| Minh Huy | Date, mô hình giao dịch thực, danh mục, tìm/lọc | Chưa triển khai | [minh-huy](members/minh-huy.md) |
+| Minh Huy | Date, mô hình giao dịch thực, danh mục, tìm/lọc | Đã có code/test, chờ PR và review | [minh-huy](members/minh-huy.md) |
 | Tuyết Minh | Budget/BudgetService, tổng chi và ngưỡng | Chưa triển khai | [tuyet-minh](members/tuyet-minh.md) |
 | Bảo Long | RecurringExpense/Rule/Scheduler, đến hạn/chống trùng | Chưa triển khai | [bao-long](members/bao-long.md) |
 | Đăng Khoa | FinanceStorage, full-state CSV/export/phục hồi | Chưa triển khai | [dang-khoa](members/dang-khoa.md) |

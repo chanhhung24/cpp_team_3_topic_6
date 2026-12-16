@@ -1,7 +1,7 @@
 # Minh Huy — xây Date, giao dịch và tìm/lọc
 
-**Chưa có implementation.** Đã có Transaction interface và core;
-Income/Expense/Date thuộc phạm vi phát triển của module này. Reviewer: Chánh Hưng; bạn review Tuyết Minh.
+**Đã có implementation MH1–MH3** (Date, Income/Expense, query) và biên bản
+[minh-huy.md](../../docs/reviews/minh-huy.md); chờ PR, CI và review. Reviewer: Chánh Hưng; bạn review Tuyết Minh.
 Nhánh: feature/minh-huy-transactions.
 
 Đọc [hướng dẫn đóng góp](../../CONTRIBUTING.md), [hợp đồng](../../docs/interfaces.md), [chung](README.md).
