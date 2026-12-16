@@ -308,21 +308,23 @@ void ReportService::printAnnualReport(
 
     std::array<Money, 13> incomeByMonth{};
     std::array<Money, 13> expenseByMonth{};
-    std::array<bool, 13> monthOverflow{};
+    std::array<bool, 13> incomeOverflowByMonth{};
+    std::array<bool, 13> expenseOverflowByMonth{};
 
-    for (const auto& item : monthlyData) {
-        int m = item.month();
-        if (m < 1 || m > 12) {
-            continue;
-        }
-        if (!monthOverflow[m]) {
+    const auto addToTotal = [](Money& total, bool& overflow, Money amount) {
+        if (!overflow) {
             try {
-                incomeByMonth[m] = checkedAdd(incomeByMonth[m], item.income());
-                expenseByMonth[m] = checkedAdd(expenseByMonth[m], std::max<Money>(0, item.expense()));
+                total = checkedAdd(total, amount);
             } catch (const std::overflow_error&) {
-                monthOverflow[m] = true;
+                overflow = true;
             }
         }
+    };
+
+    for (const auto& item : monthlyData) {
+        const int month = item.month();
+        addToTotal(incomeByMonth[month], incomeOverflowByMonth[month], item.income());
+        addToTotal(expenseByMonth[month], expenseOverflowByMonth[month], item.expense());
     }
 
     Money maxExpense = 0;
@@ -332,27 +334,13 @@ void ReportService::printAnnualReport(
     bool annualExpenseOverflow = false;
 
     for (int m = 1; m <= 12; ++m) {
-        if (expenseByMonth[m] > maxExpense) {
-            maxExpense = expenseByMonth[m];
-        }
-        if (monthOverflow[m]) {
-            annualIncomeOverflow = true;
-            annualExpenseOverflow = true;
-        } else {
-            if (!annualIncomeOverflow) {
-                try {
-                    annualIncome = checkedAdd(annualIncome, incomeByMonth[m]);
-                } catch (const std::overflow_error&) {
-                    annualIncomeOverflow = true;
-                }
-            }
-            if (!annualExpenseOverflow) {
-                try {
-                    annualExpense = checkedAdd(annualExpense, expenseByMonth[m]);
-                } catch (const std::overflow_error&) {
-                    annualExpenseOverflow = true;
-                }
-            }
+        annualIncomeOverflow = annualIncomeOverflow || incomeOverflowByMonth[m];
+        annualExpenseOverflow = annualExpenseOverflow || expenseOverflowByMonth[m];
+        addToTotal(annualIncome, annualIncomeOverflow, incomeByMonth[m]);
+        addToTotal(annualExpense, annualExpenseOverflow, expenseByMonth[m]);
+
+        if (!expenseOverflowByMonth[m]) {
+            maxExpense = std::max(maxExpense, expenseByMonth[m]);
         }
     }
 
@@ -361,7 +349,8 @@ void ReportService::printAnnualReport(
 
     out << "\n=== ANNUAL REPORT & 12-MONTH EXPENSE CHART (" << year << ") ===\n";
     for (int m = 1; m <= 12; ++m) {
-        int barLen = computeBarLength(expenseByMonth[m], maxExpense, kMaxBarWidth);
+        const int barLen = expenseOverflowByMonth[m] ? 0 :
+            computeBarLength(expenseByMonth[m], maxExpense, kMaxBarWidth);
         std::string bar;
         bar.reserve(static_cast<std::size_t>(barLen) * barUnit.size());
         for (int i = 0; i < barLen; ++i) {
@@ -370,7 +359,8 @@ void ReportService::printAnnualReport(
 
         out << "Month " << std::right << std::setw(2) << std::setfill('0') << m
             << std::setfill(' ')
-            << " | Exp: " << std::right << std::setw(14) << expenseByMonth[m]
+            << " | Exp: " << std::right << std::setw(14)
+            << (expenseOverflowByMonth[m] ? "OVERFLOW" : std::to_string(expenseByMonth[m]))
             << " | " << std::left << std::setw(kMaxBarWidth) << bar << "\n";
     }
 

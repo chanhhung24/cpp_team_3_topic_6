@@ -250,12 +250,55 @@ bool testReportServiceEdgeCases() {
     return ok;
 }
 
+bool testAnnualOverflow() {
+    const finance::Money max = std::numeric_limits<finance::Money>::max();
+    finance::ReportService report;
+    bool ok = true;
+
+    {
+        std::ostringstream out;
+        report.printAnnualReport(out, 2026, {{1, 0, max}, {1, 0, 1}, {2, 0, 10}}, true);
+        const auto text = out.str();
+        const auto start = text.find("Month 01");
+        const auto line = start == std::string::npos ? std::string() :
+            text.substr(start, text.find('\n', start) - start);
+        ok &= check(line.find("OVERFLOW") != std::string::npos, "Overflowed month must show OVERFLOW");
+        ok &= check(line.find('#') == std::string::npos && line.find(std::to_string(max)) == std::string::npos,
+                    "Overflowed month must omit the partial total and its bar");
+        ok &= check(text.find("Month 02 | Exp:             10 | " + std::string(30, '#')) != std::string::npos,
+                    "Valid month must set the chart scale");
+        ok &= check(text.find("Annual Total Income : 0") != std::string::npos &&
+                    text.find("Annual Total Expense: OVERFLOW") != std::string::npos,
+                    "Expense overflow must preserve annual income");
+    }
+    {
+        std::ostringstream out;
+        report.printAnnualReport(out, 2026, {{1, max, 2}, {1, 1, 3}, {1, 0, 4}}, true);
+        const auto text = out.str();
+        ok &= check(text.find("Month 01 | Exp:              9") != std::string::npos &&
+                    text.find("Annual Total Expense: 9") != std::string::npos &&
+                    text.find("Annual Total Income : OVERFLOW") != std::string::npos,
+                    "Income overflow must preserve all expenses in the same month");
+    }
+    {
+        std::ostringstream out;
+        report.printAnnualReport(out, 2026, {{1, 3, max}, {2, 4, 1}}, true);
+        const auto text = out.str();
+        ok &= check(text.find("Month 01 | Exp: " + std::to_string(max)) != std::string::npos &&
+                    text.find("Annual Total Income : 7") != std::string::npos &&
+                    text.find("Annual Total Expense: OVERFLOW") != std::string::npos,
+                    "Annual overflow must preserve valid monthly values and the income total");
+    }
+    return ok;
+}
+
 } // namespace
 
 int main() {
     bool allPassed = true;
     allPassed &= testInputHelperValidationAndEof();
     allPassed &= testReportServiceEdgeCases();
+    allPassed &= testAnnualOverflow();
 
     if (!allPassed) {
         std::cerr << "VanKhanhTests FAILED.\n";
