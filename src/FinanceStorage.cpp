@@ -21,10 +21,6 @@ bool startsWithUtf8Bom(const std::string& s) noexcept {
            static_cast<unsigned char>(s[2]) == 0xBF;
 }
 
-
-    return s;
-}
-
 bool parseInt64Strict(const std::string& raw, std::int64_t& out) {
     if (raw.empty()) {
         return false;
