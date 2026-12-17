@@ -1,8 +1,7 @@
-
 #include "finance/BudgetService.h"
 
 #include "finance/FinanceManager.h"
-#include "finance/Transaction.h"
+#include "finance/TransactionModels.h"
 #include "finance/Date.h"
 
 #include <stdexcept>
@@ -36,6 +35,10 @@ Money BudgetService::spent(
     const std::string& category,
     const std::string& month
 ) const {
+    if (!isCategory(category, false)) {
+        throw std::invalid_argument("Danh mục ngân sách phải là danh mục chi.");
+    }
+    Date::validateMonth(month);
     Money total = 0;
 
     for (const auto& transaction : manager.transactions()) {

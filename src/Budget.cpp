@@ -1,5 +1,7 @@
-
 #include "finance/Budget.h"
+
+#include "finance/Date.h"
+#include "finance/TransactionModels.h"
 
 #include <stdexcept>
 
@@ -11,13 +13,10 @@ Budget::Budget(
     Money limit
 ) : category_(category), month_(month), limit_(limit) {
 
-    if (category.empty()) {
-        throw std::invalid_argument("Budget category cannot be empty");
+    if (!isCategory(category, false)) {
+        throw std::invalid_argument("Danh mục ngân sách phải là danh mục chi.");
     }
-
-    if (month.empty()) {
-        throw std::invalid_argument("Budget month cannot be empty");
-    }
+    Date::validateMonth(month);
 
     if (limit <= 0) {
         throw std::invalid_argument("Budget limit must be positive");
