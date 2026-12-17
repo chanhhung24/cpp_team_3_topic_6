@@ -21,10 +21,7 @@ bool startsWithUtf8Bom(const std::string& s) noexcept {
            static_cast<unsigned char>(s[2]) == 0xBF;
 }
 
-std::string trimCr(std::string s) {
-    if (!s.empty() && s.back() == '\r') {
-        s.pop_back();
-    }
+
     return s;
 }
 
@@ -563,7 +560,7 @@ void FinanceStorage::exportTransactions(const fs::path& exportPath,
                                         const std::vector<ExportRowV1>& rows) const {
     validateExportTarget(exportPath, statePath_);
     const std::string csv = formatExportCsvV1(rows);
-    writeAtomicLfFile(exportPath, csv, false, statePath_);
+    writeAtomicLfFile(exportPath, csv, false, {});
 }
 
 } // namespace finance::storage
