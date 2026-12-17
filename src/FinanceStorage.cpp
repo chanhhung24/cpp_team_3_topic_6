@@ -554,7 +554,7 @@ void FinanceStorage::saveDocument(const StateDocumentV1& doc) const {
 
 void FinanceStorage::exportTransactions(const fs::path& exportPath,
                                         const std::vector<ExportRowV1>& rows) const {
-    validateExportTarget(exportPath, statePath_);
+    validateExportTarget(exportPath, {});
     const std::string csv = formatExportCsvV1(rows);
     writeAtomicLfFile(exportPath, csv, false, {});
 }
