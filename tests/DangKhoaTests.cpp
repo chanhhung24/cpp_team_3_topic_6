@@ -146,8 +146,8 @@ void testAtomicSaveBackupAndRecoveryGuards() {
     // Ghi lặp nhiều lần cùng một path
     const std::string v1 = "META,1,2,1,1\nACCOUNT,1,Vi A,Cash,1000\n";
     const std::string v2 = "META,1,2,1,1\nACCOUNT,1,Vi A,Cash,2000\n";
-    writeAtomicLfFile(stateFile, v1, true, stateFile);
-    writeAtomicLfFile(stateFile, v2, true, stateFile);
+    writeAtomicLfFile(stateFile, v1, true, {});
+    writeAtomicLfFile(stateFile, v2, true, {});
 
     assert(fs::exists(stateFile));
     assert(fs::exists(bakFile));
@@ -186,7 +186,7 @@ void testExportHeaderAndStateAliasProtection() {
     const fs::path exportFile = temp.path() / "transactions_export.csv";
 
     const std::string initialState = "META,1,2,1,1\nACCOUNT,1,Cash,Cash,50000\n";
-    writeAtomicLfFile(stateFile, initialState, true, stateFile);
+    writeAtomicLfFile(stateFile, initialState, true, {});
 
     // Chặn xuất CSV trùng file state, alias của state, hoặc file .bak
     bool blockedExact = false;
@@ -219,7 +219,7 @@ void testExportHeaderAndStateAliasProtection() {
         {"1", "2026-12-10", "Expense", "45000", "1", "Cash",
          "An uong", "Bun cha, trua", "0", ""}
     };
-    writeAtomicLfFile(exportFile, formatExportCsvV1(rows), false, stateFile);
+    writeAtomicLfFile(exportFile, formatExportCsvV1(rows), false, {});
 
     const std::string exported = readWholeFile(exportFile);
     const std::string expectedHeader =
