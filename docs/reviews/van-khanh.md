@@ -3,7 +3,7 @@
 ## Phạm vi
 
 - Module tự triển khai (đợt 1): `InputHelper.h/.cpp` (VK1), `ReportService.h/.cpp` (VK2) và bộ kiểm thử đơn vị `tests/VanKhanhTests.cpp` (VK4).
-- Review chéo phần lõi của Chánh Hưng: `Types.h/.cpp`, `Account.h/.cpp`, `Transaction.h`, `FinanceManager.h/.cpp`, `CMakeLists.txt` và `FinanceCoreTests.cpp`.
+- Review chéo phần lõi của Chánh Hưng: `Types.h/.cpp`, `Account.h/.cpp`, `Transaction.h`, `FinanceManager.h/.cpp`, cấu hình biên dịch và `FinanceCoreTests.cpp`.
 - Phần giao diện điều khiển tổng `ConsoleApp.h/.cpp` và `src/main.cpp` (VK3) sẽ được tích hợp sau khi các module `Date`, `TransactionModels`, `TransactionQuery`, `Budget`, `Recurring` và `FinanceStorage` được merge vào `main`.
 
 ## Thiết kế

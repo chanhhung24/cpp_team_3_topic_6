@@ -103,12 +103,14 @@ Report nhận const references và ostream; không sửa dữ liệu.
   theo working directory. Input số có kiểm tra phạm vi, retry trường lỗi, EOF thoát.
 - Tự save sau mutation; lỗi chưa lưu có thông báo/thử lại/thoát có lựa chọn.
 - Chart chi 12 tháng theo năm, không chia 0/nhân tiền gây tràn; # fallback.
-- Sau khi đủ module CMake mới tạo student_finance; trước đó có thể làm thiết kế,
+- Khi đủ module và src/main.cpp mới biên dịch student_finance; trước đó có thể làm thiết kế,
   fixture kiểm thử và từng report, không tự implement dependency của người khác.
 
 ## File và test chung
 
-CMake đã liệt kê source trên, nhận file khi configure lại. Mỗi người có executable
-CTest riêng nếu file tests/<Tên>Tests.cpp tồn tại; main trả khác 0 khi lỗi. Macro
-FINANCE_SOURCE_DIR có sẵn để tìm fixture. Không copy test double vào model thực.
-Nếu cần chữ ký khác, đề xuất Chánh Hưng chốt và cập nhật hợp đồng/caller/test cùng PR.
+Biên dịch trực tiếp bằng compiler C++17 theo README. Script trong `scripts/` lấy
+các source hiện có (trừ main), rồi biên dịch riêng từng file `tests/*Tests.cpp`
+có main. Test trả khác 0 khi lỗi. Nếu cần fixture, chạy từ thư mục gốc repo và dùng
+đường dẫn tương đối; không phụ thuộc macro đường dẫn do hệ thống build cung cấp.
+Không copy test double vào model thực. Nếu cần đổi chữ ký, Chánh Hưng chốt và cập
+nhật hợp đồng, caller và test trong cùng PR.

@@ -23,10 +23,10 @@ Nhánh: feature/tuyet-minh-budgets.
 - Upsert cùng khóa chỉ một budget, khác tháng có bản riêng; checkedAdd chống tràn.
 - Rule chưa sinh không tính, chi định kỳ đã sinh có tính (test sau BL2); undo manual
   làm giảm đúng tổng, không xóa định kỳ.
-- Khi Date/models đã có, configure/build/CTest chạy budget test và test core.
+- Khi Date/models đã có, biên dịch và chạy test ngân sách cùng test core.
 
 ## Phạm vi
 
 Budget.h/.cpp, BudgetService.h/.cpp, tests/TuyetMinhTests.cpp và biên bản/báo cáo
-của mình. Không sửa manager, CMake, storage, UI. Văn Khánh dùng status/remaining để
+của mình. Không sửa manager, cấu hình biên dịch, storage, UI. Văn Khánh dùng status/remaining để
 hiển thị; không tự viết menu hay chart thay bạn ấy. Ghi rõ dependency còn chờ.

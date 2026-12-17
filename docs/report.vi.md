@@ -14,11 +14,11 @@ kiến thức OOP, STL, quản lý tài nguyên và file stream trong C++17.
 
 ## Tiến độ và kết quả hiện có
 
-Đã có Types, Account, Transaction interface, FinanceManager, CMake/CI, demo tài
+Đã có Types, Account, Transaction interface, FinanceManager, biên dịch trực tiếp/CI, demo tài
 khoản và kiểm thử lõi. Các module giao dịch cụ thể, ngân sách, định kỳ, persistence
 và giao diện đang chờ hoàn thiện theo kế hoạch. Chưa nghiệm thu đủ bảy yêu cầu.
 
-Phần lõi đã build Debug trên macOS, CTest 1/1 executable với bảy nhóm kiểm thử.
+Phần lõi đã build Debug trên macOS, executable FinanceCoreTests với bảy nhóm kiểm thử.
 Chi tiết ở [biên bản kiểm thử lõi](reviews/chanh-hung.md). Các thành viên bổ sung
 kết quả module sau khi triển khai và kiểm tra thực tế.
 
@@ -73,10 +73,10 @@ tính bao gồm. `TransactionQuery::query` kiểm tra tài khoản lọc tồn t
 O(n) để lọc, rồi `std::sort` theo ngày, cùng ngày theo ID tăng: O(k log k) với k kết
 quả. Query là module riêng, không thêm vào `FinanceManager`.
 
-**Kiểm thử.** `minh_huy_tests` có 16 nhóm: biên ngày/năm nhuận/định dạng, danh mục,
+**Kiểm thử.** `MinhHuyTests` có 16 nhóm: biên ngày/năm nhuận/định dạng, danh mục,
 dấu tiền, đa hình, dữ liệu sai, ghi vào core (thu 5.000.000, chi 200.000 → 4.800.000,
 undo đúng) và query (một ngày, cận mở, kết hợp, rỗng, đảo ngược, cùng ngày ID tăng,
-sau undo). Kết quả: Windows 10, MSVC 19.36, `/W4` không warning, 2/2 CTest vượt qua.
+sau undo). Kết quả: Windows 10, MSVC 19.36, `/W4` không warning, cả hai bộ kiểm thử vượt qua.
 Chi tiết ở [biên bản Minh Huy](reviews/minh-huy.md).
 
 **Hạn chế.** Chưa kiểm tra trên macOS; chưa có PR/CI cho nhánh. Danh mục cố định trong

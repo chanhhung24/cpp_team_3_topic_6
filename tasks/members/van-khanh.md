@@ -27,13 +27,13 @@ bạn review Chánh Hưng. Nhánh: feature/van-khanh-console.
   category bằng số, không mất tiêu chí hợp lệ khi nhập sai.
 - Chart 0 chi/dữ liệu rỗng/tiền lớn; độ dài ≤30, tổng khớp lịch sử; ngân sách đạt/vượt.
 - Tổng nhiều account tràn không chặn xem số dư riêng/chọn account hoặc in tổng sai.
-- Save/load/export/mô phỏng lại với module thật, không stub pass; lúc đó CMake mới
-  tạo student_finance. Demo mục tiêu trong slides.vi.md chưa phải kết quả hiện có.
+- Save/load/export/mô phỏng lại với module thật, không stub pass; khi đủ dependency mới
+  biên dịch student_finance. Demo mục tiêu trong slides.vi.md chưa phải kết quả hiện có.
 - Test core vẫn pass; UTF-8/ASCII Windows/macOS ghi kết quả thực tế.
 
 ## Phạm vi
 
 Ba cặp file InputHelper/ReportService/ConsoleApp, src/main.cpp, test/biên bản,
-README/slide liên quan. Không sửa examples/accounts_demo.cpp, CMake/core, models,
+README/slide liên quan. Không sửa examples/accounts_demo.cpp, cấu hình biên dịch/core, models,
 budget/scheduler/storage. Làm phần input/thiết kế trước, tích hợp khi dependency thật
 đã merge; không code thay người khác chỉ để tự hoàn thành app.

@@ -5,7 +5,7 @@
 - Người phụ trách: Minh Huy. Reviewer: Chánh Hưng. Minh Huy review PR của Tuyết Minh.
 - Nhánh: `feature/minh-huy-transactions`. Task MH1 (Date), MH2 (model giao dịch,
   danh mục), MH3 (filter/query), MH4 (biên bản, báo cáo).
-- Không sửa core, header dùng chung hay CMake. Không tạo RecurringExpense, Budget,
+- Không sửa core, header dùng chung hay cấu hình biên dịch. Không tạo RecurringExpense, Budget,
   Storage hoặc UI.
 
 ## File và API
@@ -15,7 +15,7 @@
 | `include/finance/Date.h`, `src/Date.cpp` | `Date(y,m,d)`, `parse`, `isLeapYear`, `daysInMonth`, `validateMonth`, getter, `str`, `monthKey`, `<`, `==`, `!=`, `<=` |
 | `include/finance/TransactionModels.h`, `src/Transaction.cpp` | `TransactionRecord` (abstract), `Income` (final), `Expense` (không final), `incomeCategories`, `expenseCategories`, `isCategory` |
 | `include/finance/TransactionQuery.h`, `src/TransactionQuery.cpp` | `TransactionFilter(from,to,category,accountId)`, `matches`, getter; `TransactionQuery::query` |
-| `tests/MinhHuyTests.cpp` | Target CTest `minh_huy_tests`, 16 nhóm kiểm thử |
+| `tests/MinhHuyTests.cpp` | Executable `MinhHuyTests`, 16 nhóm kiểm thử |
 
 Bổ sung ngoài hợp đồng (không đổi chữ ký đã chốt): `Date::isLeapYear`,
 `Date::operator!=`, `kMinYear/kMaxYear`, getter `from/to/category` của filter.
@@ -80,18 +80,12 @@ Quyết định cần nhóm xác nhận:
 
 Kiểm tra ngày 2026-12-02, build sạch trong thư mục mới:
 
-- Windows 10 Pro 19045, MSVC 19.36.32532 (Visual Studio 2022), CMake 3.26.0, Ninja, Debug.
+- Windows 10 Pro 19045, MSVC 19.36.32532 (Visual Studio 2022), Debug.
 - Biên dịch với `/W4 /utf-8`: không có warning.
-- `ctest -N`: 2 test đã đăng ký, `finance_core_tests` và `minh_huy_tests`.
-- CTest: 2/2 vượt qua. `minh_huy_tests` in PASS cho cả 16 nhóm.
+- Hai bộ kiểm thử lõi và giao dịch đều vượt qua, gồm 16 nhóm ca của Minh Huy.
 
-```powershell
-& "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\Launch-VsDevShell.ps1" -Arch amd64 -SkipAutomaticLocation
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
-cmake --build build --parallel
-ctest --test-dir build --output-on-failure
-.\build\minh_huy_tests.exe
-```
+Để chạy lại theo hướng dẫn hiện tại, dùng `./scripts/build.ps1` trên Windows
+hoặc `bash scripts/build.sh` trên macOS và Linux.
 
 Chưa kiểm tra trên macOS và chưa có kết quả CI cho nhánh này.
 

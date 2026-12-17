@@ -24,34 +24,32 @@ viên phát triển module theo hợp đồng, bổ sung kiểm thử và tích 
    được phân công; thay đổi API dùng chung cần phối hợp Chánh Hưng.
 5. Minh Huy giao Date trước, sau đó models/query. Các module khác có thể chuẩn bị
    thiết kế và ca kiểm tra độc lập, tích hợp khi dependency đã có implementation.
-6. Thêm source/header theo hợp đồng rồi configure lại để CMake đăng ký. Mở PR sớm,
+6. Thêm source/header theo hợp đồng rồi chạy lại lệnh biên dịch. Mở PR sớm,
    mô tả kết quả và các phần còn chờ; không chờ cuối kỳ mới tích hợp.
 
 ## Test riêng
 
-| Người | File test | Target CTest |
+| Người | File test | Executable test |
 |---|---|---|
-| Chánh Hưng | tests/FinanceCoreTests.cpp (đã có) | finance_core_tests |
-| Minh Huy | tests/MinhHuyTests.cpp | minh_huy_tests |
-| Tuyết Minh | tests/TuyetMinhTests.cpp | tuyet_minh_tests |
-| Bảo Long | tests/BaoLongTests.cpp | bao_long_tests |
-| Đăng Khoa | tests/DangKhoaTests.cpp | dang_khoa_tests |
-| Văn Khánh | tests/VanKhanhTests.cpp | van_khanh_tests |
+| Chánh Hưng | tests/FinanceCoreTests.cpp (đã có) | FinanceCoreTests |
+| Minh Huy | tests/MinhHuyTests.cpp | MinhHuyTests |
+| Tuyết Minh | tests/TuyetMinhTests.cpp | TuyetMinhTests |
+| Bảo Long | tests/BaoLongTests.cpp | BaoLongTests |
+| Đăng Khoa | tests/DangKhoaTests.cpp | DangKhoaTests |
+| Văn Khánh | tests/VanKhanhTests.cpp | VanKhanhTests |
 
 Mỗi file có main riêng, kiểm tra tường minh, trả khác 0 nếu thất bại; không dùng
-assert để Release vẫn kiểm tra. Test link finance_core, có macro FINANCE_SOURCE_DIR
-để tìm fixture. Test chưa đăng ký không được coi là đã chạy thành công.
-
-Ví dụ sau khi có module và file test của Minh Huy:
+assert để bản biên dịch tối ưu vẫn kiểm tra. Test lấy source từ `src/` trừ main.
+Fixture dùng đường dẫn tương đối tính từ thư mục gốc repo, không dùng macro từ
+công cụ build. Biên dịch mỗi test thành executable riêng, không ghép các main.
 
 ```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
-cmake --build build --config Debug --parallel
-ctest --test-dir build -C Debug -R "^(finance_core_tests|minh_huy_tests)$" --output-on-failure
+bash scripts/build.sh
 ```
 
-Chạy toàn bộ CTest trước bàn giao. Nếu cần thay CMake/header core, trao đổi để
-Chánh Hưng cập nhật phần dùng chung.
+Windows PowerShell: `./scripts/build.ps1`. README có lệnh compiler đầy đủ nếu muốn
+biên dịch bằng tay. Chạy test core và test module trước bàn giao; dependency chưa
+đủ cần ghi rõ. Thay header core hoặc quy ước biên dịch thì phối hợp Chánh Hưng.
 
 ## Bàn giao và review
 

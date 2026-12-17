@@ -7,11 +7,11 @@ Nguồn: [PDF](../Course_Project_10Topics.pdf), [bản dịch](../docs/requireme
 ## 1. Trạng thái và phạm vi
 
 Hiện đã có nền tảng chung: Types, Account, FinanceManager, Transaction interface,
-CMake/CI, demo tài khoản và test lõi. Các module giao dịch cụ thể, ngân sách, lịch
+biên dịch trực tiếp/CI, demo tài khoản và test lõi. Các module giao dịch cụ thể, ngân sách, lịch
 định kỳ, persistence và giao diện được triển khai tiếp theo theo phân công.
 
 Nhóm 6 người đã học OOP/STL: Chánh Hưng (điều phối), Minh Huy, Tuyết Minh,
-Bảo Long, Đăng Khoa, Văn Khánh. Sản phẩm cuối là terminal C++17, CMake, thư viện
+Bảo Long, Đăng Khoa, Văn Khánh. Sản phẩm cuối là terminal C++17, thư viện
 chuẩn, Windows/macOS. Không web/GUI/database/đăng nhập; đáp ứng đủ 7 yêu cầu Topic 2.
 PDF nói nhóm hai người được giữ nguyên trong bản dịch; quy trình cá nhân áp dụng cả 6.
 
@@ -51,9 +51,10 @@ implementation thực, kiểm thử và review theo tiêu chí đã thống nh�
 
 ### Tránh xung đột và phụ thuộc
 
-CMake đã đăng ký có điều kiện các source/test trong hợp đồng. Configure lại khi
-thêm file. Core test luôn có; test của người khác chỉ xuất hiện sau khi viết thật.
-Cả nhóm dùng tên file/chữ ký trong interfaces.md; thay API phải phối hợp Chánh Hưng.
+Biên dịch trực tiếp bằng compiler C++17; script tùy chọn trong `scripts/` biên dịch
+source và từng test riêng. Test core luôn có; test module chỉ chạy sau khi thành
+viên tạo file thật. Cả nhóm dùng chữ ký trong interfaces.md; thay API cần phối hợp
+Chánh Hưng.
 
 Minh Huy giao Date trước rồi models/query để Budget/Rule sớm có kiểu dùng chung.
 Tuyết Minh và Bảo Long viết file riêng, không sửa FinanceManager. Đăng Khoa làm CSV
@@ -81,7 +82,7 @@ Mỗi task nhỏ và tiêu chí nằm trong hồ sơ cá nhân; không chờ cu�
 
 ## 4. Kiểm thử, Git và điều kiện nộp
 
-- Chánh Hưng: finance_core_tests dùng test double cho ledger. Năm executable test
+- Chánh Hưng: FinanceCoreTests dùng test double cho ledger. Năm executable test
   còn lại do đúng người viết; chưa có file thì chưa có test, không coi là pass.
 - Date biên/năm nhuận, lớp giao dịch thực/đa hình, filter AND/biên ngày; ngân sách
   nhiều tháng/account/định kỳ; scheduler clamp/không trùng sau load/rollback.
