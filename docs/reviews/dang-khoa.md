@@ -23,12 +23,13 @@
   * Môi trường CI: đã vượt qua 6/6 checks trên PR #8; điền chi tiết OS/compiler theo log workflow nếu cần.
   * Môi trường local: chưa ghi nhận kết quả chạy tay riêng trên máy cá nhân; khi chạy local thực tế (theo hướng dẫn repo dùng `bash scripts/build.sh` hoặc `./scripts/build.ps1`), chỉ điền OS, compiler và lệnh/kết quả sau khi đã chạy xong.
 
-## Dependency còn chờ và review vòng
-* **Dependency còn chờ:** Đã hoàn thành phần lưu/tải trạng thái, xuất CSV, phục hồi dữ liệu và unit test độc lập; cần phối hợp với phần lõi/tích hợp chung (liên quan đến `full-state round trip` và tích hợp các module trên `main`).
-* **Review vòng (`Đăng Khoa -> Văn Khánh`):** Đã đối chiếu biên bản của Văn Khánh (`InputHelper.h/.cpp`, `ReportService.h/.cpp`, `tests/VanKhanhTests.cpp`, PR #4 trên `feature/van-khanh-console` đạt 6/6 CI và phần `ConsoleApp.h/.cpp` / `src/main.cpp` chờ tích hợp sau khi các module vào `main`). Chưa ghi nhận thao tác tự chạy/review code trực tiếp cho Văn Khánh; nếu có kiểm tra thực tế và góp ý/approve trên PR của Văn Khánh thì bổ sung kết quả thực tế sau khi làm.
+## Hoàn thiện tích hợp
 
-## Checklist
-* [x] Hoàn thiện lưu/tải trạng thái, xuất CSV và phục hồi dữ liệu.
-* [x] Sửa `protectedStatePath` trong `DangKhoaTests.cpp` để tránh `StorageError` ngoài ý muốn.
-* [x] Vượt qua 6/6 checks trên CI và merge PR #8 vào `main`.
-* [ ] Hoàn tất kiểm tra/review thực tế cho Văn Khánh và phối hợp tích hợp `full-state round trip` khi ghép nối toàn hệ thống.
+- Đã nối lưu/tải với tài khoản, giao dịch, ngân sách và quy tắc định kỳ. Dữ liệu
+  lỗi bị từ chối trước khi thay trạng thái đang dùng.
+- Đã kiểm tra xuất có lọc từ sổ giao dịch và chặn ghi đè file chính, bản sao
+  hoặc file tạm ngay tại API xuất.
+- `DangKhoaTests` kiểm tra round trip với mô hình thật, ID sau hoàn tác,
+  mô phỏng lại không trùng kỳ, dữ liệu sai và phục hồi từ bản sao.
+  Hướng dẫn phục hồi và fixture nằm ở [định dạng CSV](../storage-format.md).
+- Review trực tiếp phần Văn Khánh vẫn là mục riêng của thành viên.
