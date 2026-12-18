@@ -1,6 +1,6 @@
 # Tuyết Minh — xây ngân sách và cảnh báo
 
-**Chưa có implementation.** Reviewer: Minh Huy; bạn review Bảo Long.
+**Budget và BudgetService đã merge qua PR #3.** Reviewer: Minh Huy; bạn review Bảo Long.
 Nhánh: feature/tuyet-minh-budgets.
 Đọc [hướng dẫn đóng góp](../../CONTRIBUTING.md), [hợp đồng](../../docs/interfaces.md), [chung](README.md).
 

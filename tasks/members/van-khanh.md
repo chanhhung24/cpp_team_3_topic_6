@@ -1,7 +1,7 @@
 # Văn Khánh — xây terminal, báo cáo, biểu đồ và demo
 
-**Chưa có InputHelper/ConsoleApp/ReportService/main sản phẩm.** Demo tài khoản
-chỉ minh họa phần Account; phần giao diện được xây dựng riêng. Reviewer: Đăng Khoa;
+**InputHelper và ReportService đã merge qua PR #4.** ConsoleApp và chương trình
+terminal đã được tích hợp và kiểm thử local. Reviewer: Đăng Khoa;
 bạn review Chánh Hưng. Nhánh: feature/van-khanh-console.
 Đọc [hướng dẫn đóng góp](../../CONTRIBUTING.md), [hợp đồng](../../docs/interfaces.md), [chung](README.md).
 

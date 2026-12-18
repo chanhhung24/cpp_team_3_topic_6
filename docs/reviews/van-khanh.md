@@ -4,7 +4,9 @@
 
 - Module tự triển khai (đợt 1): `InputHelper.h/.cpp` (VK1), `ReportService.h/.cpp` (VK2) và bộ kiểm thử đơn vị `tests/VanKhanhTests.cpp` (VK4).
 - Review chéo phần lõi của Chánh Hưng: `Types.h/.cpp`, `Account.h/.cpp`, `Transaction.h`, `FinanceManager.h/.cpp`, cấu hình biên dịch và `FinanceCoreTests.cpp`.
-- Phần giao diện điều khiển tổng `ConsoleApp.h/.cpp` và `src/main.cpp` (VK3) sẽ được tích hợp sau khi các module `Date`, `TransactionModels`, `TransactionQuery`, `Budget`, `Recurring` và `FinanceStorage` được merge vào `main`.
+- ConsoleApp và main đã nối các module qua menu. ConsoleAppTests kiểm tra ghi
+  thu/chi, cảnh báo ngân sách, lọc/xuất, biểu đồ, lưu/mở lại, hoàn tác, EOF và
+  lỗi ghi. Bản tích hợp đã vượt qua kiểm thử trên macOS.
 
 ## Thiết kế
 
@@ -24,5 +26,5 @@
 - GitHub Actions CI trên PR #4 (nhánh `feature/van-khanh-console`) vượt qua 6/6 kiểm tra tự động trên các nền tảng.
 
 ```sh
-g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/Types.cpp src/Account.cpp src/FinanceManager.cpp src/InputHelper.cpp src/ReportService.cpp tests/VanKhanhTests.cpp -o vk_test.exe
-./vk_test.exe
+bash scripts/build.sh
+```

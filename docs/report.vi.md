@@ -12,30 +12,46 @@ Xây dựng ứng dụng terminal giúp theo dõi thu/chi, số dư nhiều tài
 ngân sách và khoản chi định kỳ. Có tìm/lọc, biểu đồ ASCII và lưu/tải CSV; thể hiện
 kiến thức OOP, STL, quản lý tài nguyên và file stream trong C++17.
 
-## Tiến độ và kết quả hiện có
+## Thiết kế và đối chiếu yêu cầu
 
-Đã có Types, Account, Transaction interface, FinanceManager, biên dịch trực tiếp/CI, demo tài
-khoản và kiểm thử lõi. Các module giao dịch cụ thể, ngân sách, định kỳ, persistence
-và giao diện đang chờ hoàn thiện theo kế hoạch. Chưa nghiệm thu đủ bảy yêu cầu.
+```mermaid
+classDiagram
+    Transaction <|-- TransactionRecord
+    TransactionRecord <|-- Income
+    TransactionRecord <|-- Expense
+    Expense <|-- RecurringExpense
+    FinanceManager *-- Account
+    FinanceManager *-- Transaction
+    BudgetService *-- Budget
+    RecurringScheduler *-- RecurringRule
+    ConsoleApp *-- FinanceManager
+    ConsoleApp *-- BudgetService
+    ConsoleApp *-- RecurringScheduler
+    ConsoleApp *-- FinanceStorage
+    ConsoleApp *-- InputHelper
+    ConsoleApp *-- ReportService
+    ConsoleApp ..> TransactionQuery
+```
 
-Phần lõi đã build Debug trên macOS, executable FinanceCoreTests với bảy nhóm kiểm thử.
-Chi tiết ở [biên bản kiểm thử lõi](reviews/chanh-hung.md). Các thành viên bổ sung
-kết quả module sau khi triển khai và kiểm tra thực tế.
-
-## Phần cần hoàn thiện của từng thành viên
-
-| Người | Nội dung | Minh chứng |
+| Yêu cầu | Thành phần | Kiểm chứng qua menu |
 |---|---|---|
-| Chánh Hưng | Ownership, số dư, undo, tích hợp và Git | Test core, PR và sơ đồ cuối |
-| Minh Huy | OOP giao dịch, ngày, danh mục, query | Test lớp thực/ngày/filter |
-| Tuyết Minh | Ngân sách và ngưỡng | Bảng tính nhiều tháng/account |
-| Bảo Long | Định kỳ và chống trùng | Cuối tháng, load rồi chạy lại |
-| Đăng Khoa | CSV, lưu/tải và bảo toàn dữ liệu | Round trip, file lỗi, phục hồi |
-| Văn Khánh | Menu, biểu đồ, trải nghiệm và demo | Input/EOF/chart/test xuyên suốt |
+| Giao dịch đa hình | `Income`, `Expense`, `RecurringExpense` | Ghi thu/chi và sinh chi định kỳ |
+| Số dư nhiều tài khoản | `Account`, `FinanceManager` | Tạo ba loại và đối chiếu số dư |
+| Ngân sách và cảnh báo | `BudgetService`, `Budget` | Hạn mức 100.000, chi 200.000 và cảnh báo |
+| Chi định kỳ | `RecurringScheduler`, `RecurringRule` | Xử lý ngày 31, cuối tháng và ngày đích |
+| Tìm, lọc | `FinanceManager::queryTransactions`, `TransactionQuery` | Kết hợp khoảng ngày, danh mục và tài khoản |
+| Biểu đồ ASCII | `ReportService` | Đối chiếu mức chi từng tháng và thanh `#` |
+| Lưu, tải và xuất CSV | `FinanceStorage` | Mở lại sổ, xuất lọc và mô phỏng lại không trùng |
 
-Mỗi phần trình bày bài toán, thiết kế, API/thuật toán, kết quả kiểm thử, hạn chế và
-PR liên quan. Trước khi nộp cần cập nhật sơ đồ lớp, ma trận bảy yêu cầu, kết quả
-Windows/macOS, ảnh demo và phần đánh giá cuối dựa trên sản phẩm thực tế.
+`ConsoleApp` điều hướng bằng menu và gọi các module qua API. Giao dịch dùng
+`unique_ptr` để chuyển quyền sở hữu vào sổ. `map` lưu tài khoản và quy tắc,
+`vector` giữ giao dịch và kết quả truy vấn, `stack` ghi lịch sử hoàn tác.
+
+Bảy bộ kiểm thử được chạy bằng biên dịch trực tiếp trên macOS. Kịch bản tích hợp
+kiểm tra số dư 2.800.000 VND, chi tháng 1 và 2, tệp CSV được lọc, tải lại và lỗi
+ghi. Xem [kịch bản demo](slides.vi.md) và [biên bản lưu trữ](reviews/dang-khoa.md).
+Kết quả CI của từng phần thuộc [lịch sử PR](https://github.com/chanhhung24/cpp_team_3_topic_6/pulls?q=is%3Apr+is%3Amerged).
+Nhóm bổ sung minh chứng CI của bản tích hợp và kết quả diễn tập.
 
 ### Minh Huy — Date, giao dịch đa hình và tìm/lọc
 
@@ -71,7 +87,7 @@ chỉ dùng tới lần thay đổi ledger kế tiếp.
 category, accountId); điều kiện nào có giá trị mới được xét, kết hợp AND, mốc ngày
 tính bao gồm. `TransactionQuery::query` kiểm tra tài khoản lọc tồn tại, duyệt ledger
 O(n) để lọc, rồi `std::sort` theo ngày, cùng ngày theo ID tăng: O(k log k) với k kết
-quả. Query là module riêng, không thêm vào `FinanceManager`.
+quả. `FinanceManager::queryTransactions` cung cấp điểm gọi chung cho menu và xuất CSV.
 
 **Kiểm thử.** `MinhHuyTests` có 16 nhóm: biên ngày/năm nhuận/định dạng, danh mục,
 dấu tiền, đa hình, dữ liệu sai, ghi vào core (thu 5.000.000, chi 200.000 → 4.800.000,
@@ -79,6 +95,30 @@ undo đúng) và query (một ngày, cận mở, kết hợp, rỗng, đảo ng�
 sau undo). Kết quả: Windows 10, MSVC 19.36, `/W4` không warning, cả hai bộ kiểm thử vượt qua.
 Chi tiết ở [biên bản Minh Huy](reviews/minh-huy.md).
 
-**Hạn chế.** Chưa kiểm tra trên macOS; chưa có PR/CI cho nhánh. Danh mục cố định trong
-code, chưa cho người dùng thêm. Khoảng ngày đảo ngược bị từ chối thay vì trả rỗng, và
-mô tả bắt buộc có nội dung; hai quyết định này cần nhóm xác nhận. Trước khi nộp cần cập nhật sơ đồ lớp, ma trận bảy yêu cầu, kết quả
+**Hạn chế.** Danh mục cố định theo nhóm thu/chi. Khoảng ngày đảo ngược được yêu
+cầu nhập lại ở menu. Hoàn tác chỉ áp dụng cho giao dịch thủ công trong phiên.
+
+### Ngân sách, chi định kỳ và lưu trữ
+
+Budget cộng khoản chi cùng tháng và danh mục trên mọi tài khoản. So sánh với
+hạn mức cho biết còn hạn mức, đã đạt hay đã vượt. Scheduler lấy ngày gốc của
+quy tắc và lùi tới cuối tháng nếu tháng ngắn hơn. Khóa ID quy tắc và kỳ tháng
+trong giao dịch giúp lần mô phỏng sau khi mở lại bỏ qua các kỳ đã có.
+
+FinanceStorage đọc CSV vào trạng thái tạm, kiểm tra số dòng, tham chiếu và quy
+tắc nghiệp vụ rồi mới cập nhật ba module. Khi ghi, chương trình hoàn tất file
+tạm trước khi đổi tên và giữ bản sao phục hồi. Xuất CSV dùng cùng bộ lọc như
+danh sách giao dịch và bảo vệ file trạng thái khỏi ghi đè.
+
+### Giao diện và kiểm chứng
+
+Menu dùng chung bộ kiểm tra Date cho các trường ngày. Chương trình tự lưu sau
+thay đổi, cho phép thử lại khi lưu lỗi và báo lỗi nếu hết đầu vào khi còn thay
+đổi chưa lưu. ReportService tính thu và chi độc lập để một khoản bị tràn không
+làm mất tổng hợp lệ của phía còn lại.
+
+Khi nộp, điền MSSV và đối chiếu đóng góp cá nhân với lịch sử Git. Commit triển
+khai chi định kỳ `2869fa3` được ghi dưới tài khoản `chanhhung24`. Nhóm cần bổ
+sung minh chứng từ tài khoản của Bảo Long nếu có đóng góp chưa xuất hiện trong
+lịch sử hiện tại. Các thành viên cần tự chạy kịch bản demo và giải thích phần
+thiết kế mình phụ trách.
