@@ -51,7 +51,7 @@ public:
         Money minVal = 0,
         Money maxVal = std::numeric_limits<Money>::max());
 
-    // Read date string in YYYY-MM-DD format (to be passed to Minh Huy's Date module when merged)
+    // Read a date validated by Date::parse.
     std::optional<std::string> readDateString(const std::string& prompt);
     InputStatus readOptionalDateString(const std::string& prompt, std::optional<std::string>& outValue);
 
@@ -60,7 +60,7 @@ public:
         const std::string& title,
         const std::vector<std::string>& options,
         bool allowZeroBack = true,
-        const std::string& zeroLabel = "Back / Exit");
+        const std::string& zeroLabel = "Quay lại / Thoát");
 
     static std::string trim(const std::string& str);
     static bool isValidDateString(const std::string& text);

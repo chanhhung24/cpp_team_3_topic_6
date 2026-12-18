@@ -8,6 +8,10 @@
 
 namespace finance {
 
+std::vector<const Transaction*> FinanceManager::queryTransactions(const TransactionFilter& filter) const {
+    return TransactionQuery::query(*this, filter);
+}
+
 TransactionFilter::TransactionFilter(std::optional<Date> from, std::optional<Date> to,
                                      std::optional<std::string> category, std::optional<Id> accountId)
     : from_(std::move(from)), to_(std::move(to)), category_(std::move(category)), accountId_(accountId) {

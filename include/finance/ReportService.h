@@ -60,6 +60,8 @@ public:
     // Print transaction history table and summary totals
     void printTransactionsTable(std::ostream& out, const FinanceManager& manager) const;
 
+    void printTransactionsTable(std::ostream& out, const std::vector<const Transaction*>& transactions) const;
+
     // Print budget table showing BELOW, REACHED, and EXCEEDED statuses
     void printBudgetTable(std::ostream& out, const std::vector<BudgetReportRow>& budgets) const;
 

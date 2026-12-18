@@ -38,20 +38,20 @@ bool verifyAllTwelveMonthLabels(const std::string& text, const std::string& cont
     bool ok = true;
     for (int m = 1; m <= 12; ++m) {
         std::string label = (m < 10)
-            ? ("Month 0" + std::to_string(m))
-            : ("Month " + std::to_string(m));
+            ? ("Tháng 0" + std::to_string(m))
+            : ("Tháng " + std::to_string(m));
         ok &= check(text.find(label) != std::string::npos, context + ": missing " + label);
     }
 
-    std::size_t firstMonth10 = text.find("Month 10");
-    ok &= check(firstMonth10 != std::string::npos, context + ": Month 10 not found");
+    std::size_t firstMonth10 = text.find("Tháng 10");
+    ok &= check(firstMonth10 != std::string::npos, context + ": Tháng 10 not found");
     if (firstMonth10 != std::string::npos) {
         ok &= check(
-            text.find("Month 10", firstMonth10 + 1) == std::string::npos,
-            context + ": duplicate Month 10 detected (left-alignment fill bug)");
+            text.find("Tháng 10", firstMonth10 + 1) == std::string::npos,
+            context + ": duplicate Tháng 10 detected (left-alignment fill bug)");
     }
-    ok &= check(text.find("Month 20") == std::string::npos, context + ": unexpected Month 20");
-    ok &= check(text.find("Month 30") == std::string::npos, context + ": unexpected Month 30");
+    ok &= check(text.find("Tháng 20") == std::string::npos, context + ": unexpected Tháng 20");
+    ok &= check(text.find("Tháng 30") == std::string::npos, context + ": unexpected Tháng 30");
     return ok;
 }
 
@@ -84,7 +84,7 @@ bool testInputHelperValidationAndEof() {
         std::ostringstream out;
         finance::InputHelper helper(in, out);
 
-        auto text = helper.readText("Category: ", "Category");
+        auto text = helper.readText("Category: ", "Danh mục");
         ok &= check(text.has_value() && *text == "An uong", "readText should trim and return 'An uong'");
     }
 
@@ -124,13 +124,13 @@ bool testReportServiceEdgeCases() {
     bool ok = true;
     finance::ReportService report;
 
-    // 1. Empty / zero-expense annual chart should render Month 01..Month 12 without division by zero
+    // 1. Empty / zero-expense annual chart should render Tháng 01..Tháng 12 without division by zero
     {
         std::ostringstream out;
         report.printAnnualReport(out, 2026, {}, true);
         std::string text = out.str();
         ok &= verifyAllTwelveMonthLabels(text, "Empty annual report");
-        ok &= check(text.find("Annual Total Expense: 0") != std::string::npos, "Empty annual expense should be 0");
+        ok &= check(text.find("Tổng chi năm : 0") != std::string::npos, "Empty annual expense should be 0");
     }
 
     // 2. Large Money values should scale safely with bar length <= 30 and support ASCII '#'
@@ -170,12 +170,12 @@ bool testReportServiceEdgeCases() {
         report.printBudgetTable(out, {belowRow, reachedRow, exceededRow});
         std::string text = out.str();
 
-        ok &= check(text.find("Trong han muc, con 1") != std::string::npos,
-                    "Budget 99/100 should report 'Trong han muc, con 1'");
-        ok &= check(text.find("Da dat han muc, con 0") != std::string::npos,
-                    "Budget 100/100 should report 'Da dat han muc, con 0'");
-        ok &= check(text.find("Vuot han muc 1") != std::string::npos,
-                    "Budget 101/100 should report 'Vuot han muc 1'");
+        ok &= check(text.find("Trong hạn mức, còn 1") != std::string::npos,
+                    "Budget 99/100 should report 'Trong hạn mức, còn 1'");
+        ok &= check(text.find("Đã đạt hạn mức, còn 0") != std::string::npos,
+                    "Budget 100/100 should report 'Đã đạt hạn mức, còn 0'");
+        ok &= check(text.find("Vượt hạn mức 1") != std::string::npos,
+                    "Budget 101/100 should report 'Vượt hạn mức 1'");
     }
 
     // 4. Sequential reports on the same stream must preserve clean formatting state
@@ -199,7 +199,7 @@ bool testReportServiceEdgeCases() {
 
         std::string combined = sharedOut.str();
         ok &= verifyAllTwelveMonthLabels(combined, "Sequential reports on shared stream");
-        ok &= check(combined.find("Da dat han muc, con 0") != std::string::npos,
+        ok &= check(combined.find("Đã đạt hạn mức, còn 0") != std::string::npos,
                     "Sequential reports should preserve budget reached output");
     }
 
@@ -259,34 +259,34 @@ bool testAnnualOverflow() {
         std::ostringstream out;
         report.printAnnualReport(out, 2026, {{1, 0, max}, {1, 0, 1}, {2, 0, 10}}, true);
         const auto text = out.str();
-        const auto start = text.find("Month 01");
+        const auto start = text.find("Tháng 01");
         const auto line = start == std::string::npos ? std::string() :
             text.substr(start, text.find('\n', start) - start);
         ok &= check(line.find("OVERFLOW") != std::string::npos, "Overflowed month must show OVERFLOW");
         ok &= check(line.find('#') == std::string::npos && line.find(std::to_string(max)) == std::string::npos,
                     "Overflowed month must omit the partial total and its bar");
-        ok &= check(text.find("Month 02 | Exp:             10 | " + std::string(30, '#')) != std::string::npos,
+        ok &= check(text.find("Tháng 02 | Chi:             10 | " + std::string(30, '#')) != std::string::npos,
                     "Valid month must set the chart scale");
-        ok &= check(text.find("Annual Total Income : 0") != std::string::npos &&
-                    text.find("Annual Total Expense: OVERFLOW") != std::string::npos,
+        ok &= check(text.find("Tổng thu năm : 0") != std::string::npos &&
+                    text.find("Tổng chi năm : OVERFLOW") != std::string::npos,
                     "Expense overflow must preserve annual income");
     }
     {
         std::ostringstream out;
         report.printAnnualReport(out, 2026, {{1, max, 2}, {1, 1, 3}, {1, 0, 4}}, true);
         const auto text = out.str();
-        ok &= check(text.find("Month 01 | Exp:              9") != std::string::npos &&
-                    text.find("Annual Total Expense: 9") != std::string::npos &&
-                    text.find("Annual Total Income : OVERFLOW") != std::string::npos,
+        ok &= check(text.find("Tháng 01 | Chi:              9") != std::string::npos &&
+                    text.find("Tổng chi năm : 9") != std::string::npos &&
+                    text.find("Tổng thu năm : OVERFLOW") != std::string::npos,
                     "Income overflow must preserve all expenses in the same month");
     }
     {
         std::ostringstream out;
         report.printAnnualReport(out, 2026, {{1, 3, max}, {2, 4, 1}}, true);
         const auto text = out.str();
-        ok &= check(text.find("Month 01 | Exp: " + std::to_string(max)) != std::string::npos &&
-                    text.find("Annual Total Income : 7") != std::string::npos &&
-                    text.find("Annual Total Expense: OVERFLOW") != std::string::npos,
+        ok &= check(text.find("Tháng 01 | Chi: " + std::to_string(max)) != std::string::npos &&
+                    text.find("Tổng thu năm : 7") != std::string::npos &&
+                    text.find("Tổng chi năm : OVERFLOW") != std::string::npos,
                     "Annual overflow must preserve valid monthly values and the income total");
     }
     return ok;

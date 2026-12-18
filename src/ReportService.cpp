@@ -1,5 +1,7 @@
 #include "finance/ReportService.h"
 
+#include "finance/Date.h"
+
 #include <algorithm>
 #include <array>
 #include <cctype>
@@ -131,20 +133,20 @@ int ReportService::computeBarLength(Money value, Money maxValue, int maxWidth) {
 void ReportService::printAccountsTable(std::ostream& out, const FinanceManager& manager) const {
     StreamStateGuard guard(out);
 
-    out << "\n=== ACCOUNTS SUMMARY ===\n";
+    out << "\n=== TỔNG HỢP TÀI KHOẢN ===\n";
     const auto& accMap = manager.accounts();
     if (accMap.empty()) {
-        out << "No accounts available.\n";
+        out << "Chưa có tài khoản.\n";
         return;
     }
 
     out << std::left << std::setfill(' ')
         << std::setw(6) << "ID"
-        << std::setw(22) << "Name"
-        << std::setw(12) << "Type"
+        << std::setw(22) << "Tên"
+        << std::setw(18) << "Loại"
         << std::right
-        << std::setw(18) << "Opening"
-        << std::setw(18) << "Balance" << "\n";
+        << std::setw(18) << "Đầu kỳ"
+        << std::setw(18) << "Số dư" << "\n";
     out << std::string(76, '-') << "\n";
 
     Money totalBalance = 0;
@@ -171,30 +173,38 @@ void ReportService::printAccountsTable(std::ostream& out, const FinanceManager& 
 
     out << std::string(76, '-') << "\n";
     if (totalOverflow) {
-        out << "Total Balance: OVERFLOW (sum exceeds 64-bit integer range; individual balances above remain valid)\n";
+        out << "Tổng số dư: OVERFLOW (vượt phạm vi số nguyên 64 bit)\n";
     } else {
-        out << "Total Balance: " << totalBalance << "\n";
+        out << "Tổng số dư: " << totalBalance << "\n";
     }
 }
 
 void ReportService::printTransactionsTable(std::ostream& out, const FinanceManager& manager) const {
+    std::vector<const Transaction*> transactions;
+    transactions.reserve(manager.transactions().size());
+    for (const auto& item : manager.transactions()) transactions.push_back(item.get());
+    printTransactionsTable(out, transactions);
+}
+
+void ReportService::printTransactionsTable(std::ostream& out,
+                                           const std::vector<const Transaction*>& txs) const {
     StreamStateGuard guard(out);
 
-    out << "\n=== TRANSACTIONS HISTORY ===\n";
-    const auto& txs = manager.transactions();
+    out << "\n=== GIAO DỊCH ===\n";
     if (txs.empty()) {
-        out << "No transactions recorded.\n";
+        out << "Không có giao dịch phù hợp.\n";
         return;
     }
 
     out << std::left << std::setfill(' ')
         << std::setw(6) << "ID"
-        << std::setw(8) << "AccID"
-        << std::setw(12) << "Type"
-        << std::setw(16) << "Category"
+        << std::setw(12) << "Ngày"
+        << std::setw(8) << "TK ID"
+        << std::setw(18) << "Loại"
+        << std::setw(16) << "Danh mục"
         << std::right
-        << std::setw(16) << "SignedAmt"
-        << "  " << std::left << "Description" << "\n";
+        << std::setw(16) << "Số tiền (VND)"
+        << "  " << std::left << "Mô tả" << "\n";
     out << std::string(80, '-') << "\n";
 
     Money totalIncome = 0;
@@ -211,8 +221,9 @@ void ReportService::printTransactionsTable(std::ostream& out, const FinanceManag
         Money signedAmt = txPtr->signedAmount();
         out << std::left
             << std::setw(6) << txPtr->id()
+            << std::setw(12) << txPtr->date().str()
             << std::setw(8) << txPtr->accountId()
-            << std::setw(12) << txPtr->type()
+            << std::setw(18) << txPtr->type()
             << std::setw(16) << txPtr->category()
             << std::right
             << std::setw(16) << signedAmt
@@ -246,28 +257,28 @@ void ReportService::printTransactionsTable(std::ostream& out, const FinanceManag
     }
 
     out << std::string(80, '-') << "\n";
-    out << "Total Income : " << (incomeOverflow ? "OVERFLOW" : std::to_string(totalIncome)) << "\n";
-    out << "Total Expense: " << (expenseOverflow ? "OVERFLOW" : std::to_string(totalExpense)) << "\n";
-    out << "Net Change   : " << (netOverflow ? "OVERFLOW" : std::to_string(netTotal)) << "\n";
+    out << "Tổng thu     : " << (incomeOverflow ? "OVERFLOW" : std::to_string(totalIncome)) << "\n";
+    out << "Tổng chi     : " << (expenseOverflow ? "OVERFLOW" : std::to_string(totalExpense)) << "\n";
+    out << "Thu trừ chi  : " << (netOverflow ? "OVERFLOW" : std::to_string(netTotal)) << "\n";
 }
 
 void ReportService::printBudgetTable(std::ostream& out, const std::vector<BudgetReportRow>& budgets) const {
     StreamStateGuard guard(out);
 
-    out << "\n=== BUDGET STATUS ===\n";
+    out << "\n=== TRẠNG THÁI NGÂN SÁCH ===\n";
     if (budgets.empty()) {
-        out << "No budgets configured.\n";
+        out << "Chưa đặt ngân sách.\n";
         return;
     }
 
     out << std::left << std::setfill(' ')
-        << std::setw(18) << "Category"
-        << std::setw(12) << "Period"
+        << std::setw(18) << "Danh mục"
+        << std::setw(12) << "Tháng"
         << std::right
-        << std::setw(16) << "Limit"
-        << std::setw(16) << "Spent"
-        << std::setw(16) << "Remaining"
-        << "  " << std::left << "Status" << "\n";
+        << std::setw(16) << "Hạn mức"
+        << std::setw(16) << "Đã chi"
+        << std::setw(16) << "Còn lại"
+        << "  " << std::left << "Trạng thái" << "\n";
     out << std::string(106, '-') << "\n";
 
     for (const auto& row : budgets) {
@@ -277,14 +288,14 @@ void ReportService::printBudgetTable(std::ostream& out, const std::vector<Budget
         std::string statusText;
         BudgetReportStatus st = row.status();
         if (st == BudgetReportStatus::Below) {
-            statusText = "BELOW (Trong han muc, con " +
+            statusText = "BELOW (Trong hạn mức, còn " +
                          (remOk ? std::to_string(remaining) : std::string("OVERFLOW")) + ")";
         } else if (st == BudgetReportStatus::Reached) {
-            statusText = "REACHED (Da dat han muc, con 0)";
+            statusText = "REACHED (Đã đạt hạn mức, còn 0)";
         } else {
             Money exceededBy = 0;
             bool excOk = trySafeSubtract(row.spent(), row.limit(), exceededBy);
-            statusText = "EXCEEDED (Vuot han muc " +
+            statusText = "EXCEEDED (Vượt hạn mức " +
                          (excOk ? std::to_string(exceededBy) : std::string("OVERFLOW")) + ")";
         }
 
@@ -347,7 +358,7 @@ void ReportService::printAnnualReport(
     const std::string barUnit = asciiMode ? "#" : "\xE2\x96\x88";
     constexpr int kMaxBarWidth = 30;
 
-    out << "\n=== ANNUAL REPORT & 12-MONTH EXPENSE CHART (" << year << ") ===\n";
+    out << "\n=== BÁO CÁO NĂM VÀ BIỂU ĐỒ CHI TIÊU (" << year << ") ===\n";
     for (int m = 1; m <= 12; ++m) {
         const int barLen = expenseOverflowByMonth[m] ? 0 :
             computeBarLength(expenseByMonth[m], maxExpense, kMaxBarWidth);
@@ -357,27 +368,27 @@ void ReportService::printAnnualReport(
             bar += barUnit;
         }
 
-        out << "Month " << std::right << std::setw(2) << std::setfill('0') << m
+        out << "Tháng " << std::right << std::setw(2) << std::setfill('0') << m
             << std::setfill(' ')
-            << " | Exp: " << std::right << std::setw(14)
+            << " | Chi: " << std::right << std::setw(14)
             << (expenseOverflowByMonth[m] ? "OVERFLOW" : std::to_string(expenseByMonth[m]))
             << " | " << std::left << std::setw(kMaxBarWidth) << bar << "\n";
     }
 
     out << std::string(68, '-') << "\n";
-    out << "Annual Total Income : "
+    out << "Tổng thu năm : "
         << (annualIncomeOverflow ? "OVERFLOW" : std::to_string(annualIncome)) << "\n";
-    out << "Annual Total Expense: "
+    out << "Tổng chi năm : "
         << (annualExpenseOverflow ? "OVERFLOW" : std::to_string(annualExpense)) << "\n";
 
     if (annualIncomeOverflow || annualExpenseOverflow) {
-        out << "Annual Net          : OVERFLOW\n";
+        out << "Thu trừ chi năm: OVERFLOW\n";
     } else {
         Money net = 0;
         if (trySafeSubtract(annualIncome, annualExpense, net)) {
-            out << "Annual Net          : " << net << "\n";
+            out << "Thu trừ chi năm: " << net << "\n";
         } else {
-            out << "Annual Net          : OVERFLOW\n";
+            out << "Thu trừ chi năm: OVERFLOW\n";
         }
     }
 }
