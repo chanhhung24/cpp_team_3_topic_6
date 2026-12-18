@@ -78,7 +78,7 @@ Tạo `RecurringExpense.h/.cpp`, `RecurringRule.h/.cpp`, `RecurringScheduler.h/.
 
 ## 5. Đăng Khoa — persistence
 
-Tạo `FinanceStorage.h/.cpp`. Constructor nhận filesystem::path statePath.
+Dùng `#include "finance/FinanceStorage.h"`. Constructor của `finance::FinanceStorage` nhận `std::filesystem::path statePath`.
 
 - `bool load(FinanceManager&,BudgetService&,RecurringScheduler&) const`;
 - `save(const FinanceManager&,const BudgetService&,const RecurringScheduler&) const`;

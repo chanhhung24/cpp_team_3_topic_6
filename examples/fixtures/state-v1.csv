@@ -1,0 +1,8 @@
+META,1,3,5,2
+ACCOUNT,1,Ví tiền mặt,Cash,500000
+ACCOUNT,2,"Ngân hàng ""VCB""",Bank,2500000
+BUDGET,Nhà ở,2026-12,1200000
+RULE,1,2,200000,Nhà ở,"Tiền nhà, kỳ 1",2026-11-30
+TX,1,Income,2026-12-02,1500000,2,Lương,Lương tháng 12,0,
+TX,3,RecurringExpense,2026-11-30,200000,2,Nhà ở,"Tiền nhà, kỳ 1",1,2026-11
+TX,4,RecurringExpense,2026-12-30,200000,2,Nhà ở,"Tiền nhà, kỳ 1",1,2026-12

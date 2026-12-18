@@ -33,12 +33,13 @@ review và nghiệm thu còn lại được cập nhật khi thực hiện. PR l
 - [ ] BL2: Scheduler addRule/simulate, chống trùng kỳ và batch qua core. PR: —.
 - [ ] BL3: Test cuối tháng/năm nhuận/qua năm/load lại/lỗi batch; báo cáo, review Đăng Khoa. PR: —.
 
-## Đăng Khoa — chưa có implementation
+## Đăng Khoa — lưu trữ CSV
 
-- [ ] DK1: CSV parser/writer, version 1 và fixture của mình. PR: —.
-- [ ] DK2: Load/save cả manager+budget+scheduler, bản tạm/backup/lỗi an toàn. PR: —.
-- [ ] DK3: Export CSV/filter, test round trip/invalid/failed-write trên bản sao. PR: —.
-- [ ] DK4: Biên bản Windows/phục hồi, báo cáo; review Văn Khánh. PR: —.
+- [x] DK1: CSV parser/writer, version 1 và fixture của mình. PR: —.
+- [x] DK2: Load/save cả manager+budget+scheduler, bản tạm/backup/lỗi an toàn. PR: —.
+- [x] DK3: Export CSV/filter, test round trip/invalid/failed-write trên bản sao. PR: —.
+- [x] DK4: Biên bản kiểm thử và hướng dẫn phục hồi từ bản sao.
+- [ ] DK4: Review trực tiếp phần giao diện của Văn Khánh.
 
 ## Văn Khánh — chưa có implementation
 
