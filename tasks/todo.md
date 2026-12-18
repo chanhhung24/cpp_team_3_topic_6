@@ -2,7 +2,7 @@
 
 Đọc [nhiệm vụ theo tên](members/README.md) và [hợp đồng module](../docs/interfaces.md).
 Dấu hoàn thành ghi nhận source/test hoặc kết quả kiểm tra đã có; các mục phát triển,
-review và nghiệm thu còn lại được cập nhật khi thực hiện. PR liên quan được ghi tại mỗi task.
+review và nghiệm thu còn lại được cập nhật khi thực hiện. PR liên quan được ghi theo nhóm nhiệm vụ.
 
 ## Chánh Hưng
 
@@ -10,51 +10,52 @@ review và nghiệm thu còn lại được cập nhật khi thực hiện. PR l
 - [x] H2: Manager ownership, record, số dư, stack undo, ranh giới batch atomic.
 - [x] H3: Demo tài khoản và FinanceCoreTests; test chỉ phần ledger bằng test double.
 - [x] H4: Lệnh/script biên dịch nhận source/test hiện có, hợp đồng và phân công sáu người.
-- [ ] H5: Review PR Minh Huy, tích hợp từng module, test xuyên suốt sau khi có code thật. PR: —.
+- [x] H5: Review phần giao dịch, tích hợp nghiệp vụ và chạy luồng xuyên suốt qua `ConsoleAppTests`.
 - [x] H6: Nền tảng chung được chia sẻ qua nhánh main và PR #1.
-- [ ] H7: Kiểm tra branch protection và minh chứng Git cá nhân của cả nhóm. PR: —.
+- [ ] H7: Kiểm tra branch protection và minh chứng Git cá nhân của cả nhóm.
 
-## Minh Huy — đã có Date/models/query, chờ PR và review
+## Minh Huy — giao dịch (PR #5)
 
-- [x] MH1: Date và test ngày chuẩn, năm nhuận, tháng/ngày sai. Giao sớm để các module dùng. PR: —.
-- [x] MH2: TransactionRecord/Income/Expense, danh mục và invariant, test lớp thật/đa hình. PR: —.
-- [x] MH3: TransactionFilter/TransactionQuery, test AND/biên ngày/sort/rỗng. PR: —.
-- [ ] MH4: Biên bản cá nhân, phần báo cáo (đã viết); review Tuyết Minh (chờ PR). PR: —.
+- [x] MH1: Date và test ngày chuẩn, năm nhuận, tháng/ngày sai.
+- [x] MH2: TransactionRecord/Income/Expense, danh mục và invariant, test lớp thật/đa hình.
+- [x] MH3: TransactionFilter/TransactionQuery, test AND/biên ngày/sort/rỗng.
+- [x] MH4: Biên bản và báo cáo phần giao dịch. Ghi nhận review chéo riêng.
 
-## Tuyết Minh — chưa có implementation
+## Tuyết Minh — ngân sách (PR #3)
 
-- [ ] TM1: Budget/status/remaining, kiểm tra tháng/category/limit/spent. PR: —.
-- [ ] TM2: BudgetService set/upsert/spent theo manager, test đa account/tháng/định kỳ. PR: —.
-- [ ] TM3: Test module, bảng tính tay, báo cáo và review Bảo Long. PR: —.
+- [x] TM1: Budget/status/remaining, kiểm tra tháng/category/limit/spent.
+- [x] TM2: BudgetService set/upsert/spent theo manager, test đa account/tháng/định kỳ.
+- [x] TM3: Kiểm thử ngân sách và số liệu nghiệm thu trong báo cáo/demo.
 
-## Bảo Long — chưa có implementation
+## Bảo Long — định kỳ (PR #7)
 
-- [ ] BL1: RecurringExpense và Rule/dueDate theo model của Minh Huy. PR: —.
-- [ ] BL2: Scheduler addRule/simulate, chống trùng kỳ và batch qua core. PR: —.
-- [ ] BL3: Test cuối tháng/năm nhuận/qua năm/load lại/lỗi batch; báo cáo, review Đăng Khoa. PR: —.
+- [x] BL1: RecurringExpense và Rule/dueDate theo model của Minh Huy.
+- [x] BL2: Scheduler addRule/simulate, chống trùng kỳ và batch qua core.
+- [x] BL3: Kiểm thử lịch định kỳ, gồm chạy lại sau khi tải, và biên bản thuật toán.
 
-## Đăng Khoa — lưu trữ CSV
+## Đăng Khoa — lưu trữ CSV (PR #8, #9)
 
-- [x] DK1: CSV parser/writer, version 1 và fixture của mình. PR: —.
-- [x] DK2: Load/save cả manager+budget+scheduler, bản tạm/backup/lỗi an toàn. PR: —.
-- [x] DK3: Export CSV/filter, test round trip/invalid/failed-write trên bản sao. PR: —.
+- [x] DK1: CSV parser/writer, version 1 và dữ liệu kiểm thử.
+- [x] DK2: Load/save cả manager+budget+scheduler, bản tạm/backup/lỗi an toàn.
+- [x] DK3: Export CSV/filter, test round trip/invalid/failed-write trên bản sao.
 - [x] DK4: Biên bản kiểm thử và hướng dẫn phục hồi từ bản sao.
 - [ ] DK4: Review trực tiếp phần giao diện của Văn Khánh.
 
-## Văn Khánh — chưa có implementation
+## Văn Khánh — giao diện (input/report ở PR #4, tích hợp ứng dụng đã kiểm thử local)
 
-- [ ] VK1: InputHelper kiểm tra số/ngày/EOF, thiết kế menu. PR: —.
-- [ ] VK2: ReportService số dư/ngân sách/tổng thu chi và ASCII 12 tháng. PR: —.
-- [ ] VK3: ConsoleApp/main ghép API thật, save/retry/export/undo và thoát. PR: —.
-- [ ] VK4: Test input/chart/xuyên suốt, README cuối, demo/slide; review Chánh Hưng. PR: —.
+- [x] VK1: InputHelper kiểm tra số/ngày/EOF, thiết kế menu.
+- [x] VK2: ReportService số dư/ngân sách/tổng thu chi và ASCII 12 tháng.
+- [x] VK3: ConsoleApp/main ghép API thật, save/retry/export/undo và thoát.
+- [x] VK4: Kiểm thử đầu vào, biểu đồ và luồng xuyên suốt. Cập nhật README và kịch bản demo.
 
 ## Checkpoint cả nhóm
 
 - [ ] Tuần 1: cả 6 tự build; Date/models chạy thật, có luồng manual qua core.
-- [ ] Tuần 2: budget/scheduler/query đã có, round trip dữ liệu đầu tiên.
-- [ ] Tuần 3: đủ 7 yêu cầu Topic 2, app terminal thật; không chỉ finance_accounts_demo.
-- [ ] Toàn bộ test cá nhân được đăng ký và chạy; Windows/macOS có log thật.
-- [ ] Git/PR/review thật của cả 6, báo cáo hoàn thiện và MSSV.
+- [x] Tuần 2: budget/scheduler/query đã có và kiểm thử lưu rồi mở lại đã qua.
+- [x] Tuần 3: ứng dụng terminal có đủ 7 luồng nghiệp vụ và kiểm thử xuyên suốt trên macOS.
+- [x] Bảy bộ kiểm thử đã chạy thành công trên macOS.
+- [ ] Chạy CI của bản giao diện tích hợp trên Windows, macOS và Linux sau khi đưa lên PR.
+- [ ] Đối chiếu tài khoản và đóng góp Git của cả 6, ghi review thực tế và điền MSSV vào báo cáo.
 - [ ] Tập demo và bảo vệ, đóng băng trước hạn 2 ngày.
 
 ## Kiểm tra
@@ -65,4 +66,4 @@ bash scripts/build.sh
 
 Windows PowerShell: `./scripts/build.ps1`. Xem README để biên dịch bằng tay.
 
-Hiện có `FinanceCoreTests`, `MinhHuyTests` và `VanKhanhTests`.
+Script chạy sáu bộ kiểm thử module và `ConsoleAppTests` để kiểm tra luồng menu.

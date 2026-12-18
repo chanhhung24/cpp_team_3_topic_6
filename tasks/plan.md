@@ -6,9 +6,9 @@ Nguồn: [PDF](../Course_Project_10Topics.pdf), [bản dịch](../docs/requireme
 
 ## 1. Trạng thái và phạm vi
 
-Hiện đã có nền tảng chung: Types, Account, FinanceManager, Transaction interface,
-biên dịch trực tiếp/CI, demo tài khoản và test lõi. Các module giao dịch cụ thể, ngân sách, lịch
-định kỳ, persistence và giao diện được triển khai tiếp theo theo phân công.
+Nền tảng, các module nghiệp vụ và giao diện terminal đã được tích hợp.
+Luồng trình diễn đã qua kiểm thử trên macOS. Xem checklist để theo dõi
+CI của bản tích hợp, minh chứng Git, báo cáo và diễn tập trước khi nộp.
 
 Nhóm 6 người đã học OOP/STL: Chánh Hưng (điều phối), Minh Huy, Tuyết Minh,
 Bảo Long, Đăng Khoa, Văn Khánh. Sản phẩm cuối là terminal C++17, thư viện
@@ -19,12 +19,12 @@ PDF nói nhóm hai người được giữ nguyên trong bản dịch; quy trìn
 
 | Người | Việc thực hiện | Hiện trạng | Hồ sơ |
 |---|---|---|---|
-| Chánh Hưng | Build/CI, Account, ghi sổ/số dư/ownership/undo, hợp đồng, tích hợp | Phần lõi đã có; tiếp tục tích hợp và review | [chanh-hung](members/chanh-hung.md) |
-| Minh Huy | Date, mô hình giao dịch thực, danh mục, tìm/lọc | Đã có code/test, chờ PR và review | [minh-huy](members/minh-huy.md) |
-| Tuyết Minh | Budget/BudgetService, tổng chi và ngưỡng | Chưa triển khai | [tuyet-minh](members/tuyet-minh.md) |
-| Bảo Long | RecurringExpense/Rule/Scheduler, đến hạn/chống trùng | Chưa triển khai | [bao-long](members/bao-long.md) |
-| Đăng Khoa | FinanceStorage, full-state CSV/export/phục hồi | Chưa triển khai | [dang-khoa](members/dang-khoa.md) |
-| Văn Khánh | InputHelper/ConsoleApp/ReportService, menu/ASCII/demo | Chưa triển khai | [van-khanh](members/van-khanh.md) |
+| Chánh Hưng | Build/CI, Account, ghi sổ/số dư/ownership/undo, hợp đồng, tích hợp | Lõi và luồng tích hợp đã kiểm thử | [chanh-hung](members/chanh-hung.md) |
+| Minh Huy | Date, mô hình giao dịch thực, danh mục, tìm/lọc | Đã merge PR #5 | [minh-huy](members/minh-huy.md) |
+| Tuyết Minh | Budget/BudgetService, tổng chi và ngưỡng | Đã merge PR #3 | [tuyet-minh](members/tuyet-minh.md) |
+| Bảo Long | RecurringExpense/Rule/Scheduler, đến hạn/chống trùng | Đã merge PR #7 | [bao-long](members/bao-long.md) |
+| Đăng Khoa | FinanceStorage, full-state CSV/export/phục hồi | Đã merge PR #8, #9 | [dang-khoa](members/dang-khoa.md) |
+| Văn Khánh | InputHelper/ConsoleApp/ReportService, menu/ASCII/demo | Input/report ở PR #4, luồng menu đã kiểm thử local | [van-khanh](members/van-khanh.md) |
 
 Mỗi người phụ trách code, kiểm thử, phần báo cáo và giải thích module của mình.
 Chánh Hưng điều phối giao diện chung và tích hợp. Các module được nghiệm thu bằng
@@ -82,8 +82,8 @@ Mỗi task nhỏ và tiêu chí nằm trong hồ sơ cá nhân; không chờ cu�
 
 ## 4. Kiểm thử, Git và điều kiện nộp
 
-- Chánh Hưng: FinanceCoreTests dùng test double cho ledger. Năm executable test
-  còn lại do đúng người viết; chưa có file thì chưa có test, không coi là pass.
+- FinanceCoreTests kiểm tra sổ giao dịch bằng test double. Các test module dùng
+  dữ liệu nghiệp vụ và ConsoleAppTests chạy luồng menu với file tạm.
 - Date biên/năm nhuận, lớp giao dịch thực/đa hình, filter AND/biên ngày; ngân sách
   nhiều tháng/account/định kỳ; scheduler clamp/không trùng sau load/rollback.
 - CSV quoting/CRLF, ID/reference sai, file thiếu/hỏng/lỗi ghi/backup; input sai/EOF,
@@ -103,5 +103,5 @@ Mỗi task nhỏ và tiêu chí nằm trong hồ sơ cá nhân; không chờ cu�
 | Git/cộng tác | 15% | Code/commit/PR/review của cả 6 |
 | Báo cáo/demo | 10% | Nội dung thực tế, demo trôi chảy, từng người giải thích code |
 
-Report/slide hiện là khung nội dung; mỗi người bổ sung dựa trên module và kết quả
-kiểm tra của mình. Test lõi không thay cho nghiệm thu các chức năng còn thiếu.
+Báo cáo đối chiếu bảy yêu cầu và slide có kịch bản đã kiểm thử. Nhóm bổ sung
+MSSV, minh chứng Git/review và kết quả diễn tập trên máy dùng để bảo vệ.

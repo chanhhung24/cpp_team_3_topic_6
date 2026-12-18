@@ -1,6 +1,6 @@
 # Đăng Khoa — xây CSV, lưu/tải và phục hồi
 
-**Chưa có implementation/parser/fixture.** Reviewer: Bảo Long; bạn review Văn Khánh.
+**Lưu/tải và xuất CSV đã merge qua PR #8 và #9.** Reviewer: Bảo Long; bạn review Văn Khánh.
 Nhánh: feature/dang-khoa-storage.
 Đọc [hướng dẫn đóng góp](../../CONTRIBUTING.md), [hợp đồng](../../docs/interfaces.md),
 [format dự kiến](../../docs/storage-format.md), [chung](README.md).

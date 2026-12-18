@@ -44,8 +44,10 @@ Tạo `Date.h/.cpp`, `TransactionModels.h` + `Transaction.cpp`,
 - Các hàm `incomeCategories`, `expenseCategories`, `isCategory(category,bool income)`.
 - TransactionFilter constructor các optional `(Date from,Date to,string category,
   Id accountId)`, mặc định tất cả rỗng; matches(const Transaction&), accountId().
-- TransactionQuery::query(const FinanceManager&, const TransactionFilter& = {})
-  trả vector<const Transaction*>, AND và sort ngày/ID, tài khoản lọc phải tồn tại.
+- `FinanceManager::queryTransactions(const TransactionFilter&)` dùng thuật toán chung
+  của `TransactionQuery::query(const FinanceManager&, const TransactionFilter& = {})`.
+  Các điều kiện kết hợp theo AND. Kết quả là `vector<const Transaction*>` sắp xếp
+  theo ngày và ID. Tài khoản lọc phải tồn tại.
 
 ## 3. Tuyết Minh — Budget và BudgetService
 

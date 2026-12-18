@@ -590,7 +590,7 @@ void FinanceStorage::exportTransactions(const fs::path& exportPath,
 void FinanceStorage::exportTransactions(const FinanceManager& manager, const fs::path& exportPath,
                                         const TransactionFilter& filter) const {
     std::vector<ExportRowV1> rows;
-    for (const auto* tx : TransactionQuery::query(manager, filter)) {
+    for (const auto* tx : manager.queryTransactions(filter)) {
         rows.push_back({std::to_string(tx->id()), tx->date().str(), tx->type(),
                         std::to_string(tx->amount()), std::to_string(tx->accountId()),
                         manager.account(tx->accountId()).name(), tx->category(),

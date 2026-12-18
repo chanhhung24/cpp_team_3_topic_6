@@ -1,6 +1,6 @@
 # Bảo Long — xây chi định kỳ và scheduler
 
-**Chưa có implementation.** Reviewer: Tuyết Minh; bạn review Đăng Khoa.
+**Chi định kỳ đã merge qua PR #7.** Reviewer: Tuyết Minh; bạn review Đăng Khoa.
 Nhánh: feature/bao-long-recurring.
 Đọc [hướng dẫn đóng góp](../../CONTRIBUTING.md), [hợp đồng](../../docs/interfaces.md), [chung](README.md).
 

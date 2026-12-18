@@ -11,6 +11,7 @@
 namespace finance {
 
 class FinanceStorage;
+class TransactionFilter;
 
 // Chanh Hung owns the financial ledger and shared integration boundary.
 // Category/date validation belongs to real transaction classes, not this class.
@@ -26,6 +27,8 @@ public:
     bool undoLastManualTransaction();
     const std::map<Id, Account>& accounts() const { return accounts_; }
     const std::vector<std::unique_ptr<Transaction>>& transactions() const { return transactions_; }
+    // Results are sorted by date and ID. Pointers remain owned by the manager.
+    std::vector<const Transaction*> queryTransactions(const TransactionFilter& filter) const;
 
 private:
     friend class FinanceStorage;

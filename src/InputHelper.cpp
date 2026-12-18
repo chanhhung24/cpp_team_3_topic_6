@@ -1,5 +1,7 @@
 #include "finance/InputHelper.h"
 
+#include "finance/Date.h"
+
 #include <cctype>
 #include <stdexcept>
 
@@ -38,33 +40,12 @@ bool InputHelper::parseStrictLongLong(const std::string& text, long long& outVal
 }
 
 bool InputHelper::isValidDateString(const std::string& text) {
-    if (text.size() != 10 || text[4] != '-' || text[7] != '-') {
+    try {
+        Date::parse(text);
+        return true;
+    } catch (const std::invalid_argument&) {
         return false;
     }
-    for (std::size_t i = 0; i < text.size(); ++i) {
-        if (i == 4 || i == 7) {
-            continue;
-        }
-        if (!std::isdigit(static_cast<unsigned char>(text[i]))) {
-            return false;
-        }
-    }
-
-    int year = std::stoi(text.substr(0, 4));
-    int month = std::stoi(text.substr(5, 2));
-    int day = std::stoi(text.substr(8, 2));
-
-    if (year < 1900 || year > 9999 || month < 1 || month > 12 || day < 1) {
-        return false;
-    }
-
-    int daysInMonth[] = {0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
-    bool isLeap = (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
-    if (isLeap) {
-        daysInMonth[2] = 29;
-    }
-
-    return day <= daysInMonth[month];
 }
 
 std::optional<std::string> InputHelper::readText(const std::string& prompt, const std::string& fieldName) {
@@ -79,7 +60,7 @@ std::optional<std::string> InputHelper::readText(const std::string& prompt, cons
             validateText(cleaned, fieldName);
             return cleaned;
         } catch (const std::exception& ex) {
-            out_ << "Invalid input: " << ex.what() << "\n";
+            out_ << "Dữ liệu không hợp lệ: " << ex.what() << "\n";
         }
     }
 }
@@ -112,11 +93,11 @@ std::optional<long long> InputHelper::readInt(
         std::string cleaned = trim(line);
         long long value = 0;
         if (!parseStrictLongLong(cleaned, value)) {
-            out_ << "Invalid integer. Please enter a valid number.\n";
+            out_ << "Vui lòng nhập số nguyên.\n";
             continue;
         }
         if (value < minVal || value > maxVal) {
-            out_ << "Number out of range [" << minVal << " .. " << maxVal << "]. Please retry.\n";
+            out_ << "Số phải nằm trong khoảng [" << minVal << " .. " << maxVal << "]. Vui lòng nhập lại.\n";
             continue;
         }
         return value;
@@ -141,11 +122,11 @@ InputStatus InputHelper::readOptionalInt(
         }
         long long value = 0;
         if (!parseStrictLongLong(cleaned, value)) {
-            out_ << "Invalid integer. Please enter a valid number or press Enter to skip.\n";
+            out_ << "Nhập số nguyên hoặc nhấn Enter để bỏ qua.\n";
             continue;
         }
         if (value < minVal || value > maxVal) {
-            out_ << "Number out of range [" << minVal << " .. " << maxVal << "]. Please retry.\n";
+            out_ << "Số phải nằm trong khoảng [" << minVal << " .. " << maxVal << "]. Vui lòng nhập lại.\n";
             continue;
         }
         outValue = value;
@@ -177,7 +158,7 @@ std::optional<std::string> InputHelper::readDateString(const std::string& prompt
         }
         std::string cleaned = trim(line);
         if (!isValidDateString(cleaned)) {
-            out_ << "Invalid date. Expected format YYYY-MM-DD (e.g., 2026-12-11).\n";
+            out_ << "Ngày không hợp lệ. Dùng YYYY-MM-DD, ví dụ 2026-12-11.\n";
             continue;
         }
         return cleaned;
@@ -197,7 +178,7 @@ InputStatus InputHelper::readOptionalDateString(const std::string& prompt, std::
             return InputStatus::Empty;
         }
         if (!isValidDateString(cleaned)) {
-            out_ << "Invalid date. Expected YYYY-MM-DD or press Enter to skip.\n";
+            out_ << "Ngày không hợp lệ. Dùng YYYY-MM-DD hoặc nhấn Enter để bỏ qua.\n";
             continue;
         }
         outValue = cleaned;
@@ -224,7 +205,7 @@ std::optional<std::size_t> InputHelper::readMenuChoice(
 
     long long minChoice = allowZeroBack ? 0 : 1;
     long long maxChoice = static_cast<long long>(options.size());
-    std::optional<long long> choice = readInt("Select option: ", minChoice, maxChoice);
+    std::optional<long long> choice = readInt("Chọn mục: ", minChoice, maxChoice);
     if (!choice.has_value()) {
         return std::nullopt;
     }
